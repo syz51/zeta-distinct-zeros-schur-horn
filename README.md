@@ -28,7 +28,7 @@ whose second- and third-trace moments $M_2(\psi) = \frac{584322118}{439962985}$ 
 
 ## Repository layout
 
-- [`paper/main.pdf`](paper/main.pdf) — compiled manuscript PDF (also built from [`paper/main.tex`](paper/main.tex) and [`paper/references.bib`](paper/references.bib) in CI).
+- [`paper/zeta-distinct-zeros-schur-horn.pdf`](paper/zeta-distinct-zeros-schur-horn.pdf) — compiled manuscript PDF (also built from [`paper/zeta-distinct-zeros-schur-horn.tex`](paper/zeta-distinct-zeros-schur-horn.tex) and [`paper/references.bib`](paper/references.bib) in CI).
 - [`lean/README.md`](lean/README.md) — plain-prose guide to the Lean 4 formalization, theorem-by-theorem mapping to the paper, and exact boundaries.
 - [`lean/Statement.lean`](lean/Statement.lean) — concise, proof-free specification of all 27 formalized theorem statements, paired with [`lean/comparator.json`](lean/comparator.json) (`"enable_nanoda": true`).
 - [`lean/DistinctZeros/Defs.lean`](lean/DistinctZeros/Defs.lean) — the 5 core mathematical definitions.
@@ -42,7 +42,7 @@ whose second- and third-trace moments $M_2(\psi) = \frac{584322118}{439962985}$ 
 ## What is and is not formalized
 
 - **Formalized in Lean 4:** All 27 algebraic, convexity, complex Hermitian PSD spectral / Schur–Horn (`H : Matrix n n ℂ`), finite-matrix Hölder, Gini-symmetry, general-$n$ parity-cliff, Strassen primal–dual optimality and quartic primal positivity, closed-form minimizer, and exact `intervalIntegral` moment-evaluation theorems (`lean/DistinctZeros/SpectralZeroBounds.lean` and `lean/DistinctZeros/HermitianSpectral.lean`). Zero `sorry`, zero custom axioms, independently checked by official upstream binaries: Lean 4 C++ kernel, `leanchecker`, `leanprover/comparator` (`landrun` sandbox + `lean4export`), and the independent Rust kernel `nanoda_bin`.
-- **Not formalized in Lean 4 (proved analytically in `paper/main.pdf` or cited from primary literature):** Only the three deep analytic number theory inputs whose prerequisites do not yet exist in Mathlib: (1) the Riemann Hypothesis itself; (2) the asymptotic evaluation $\frac{1}{N}\mathrm{Tr}(H^n) \to M_n(\psi)$ ($n = 2, 3$) from Montgomery (1973), Hejhal (1994), and Rudnick–Sarnak (1996) (Section 3); and (3) Yuanda Xu's conditional simple-zero lower bound $p_1 = 0.7127406684$ (`arXiv:2611.34546v1`, Theorem 1 & Lemma 2.1). See [`lean/README.md`](lean/README.md) for the exact theorem-by-theorem boundary.
+- **Not formalized in Lean 4 (proved analytically in `paper/zeta-distinct-zeros-schur-horn.pdf` or cited from primary literature):** Only the three deep analytic number theory inputs whose prerequisites do not yet exist in Mathlib: (1) the Riemann Hypothesis itself; (2) the asymptotic evaluation $\frac{1}{N}\mathrm{Tr}(H^n) \to M_n(\psi)$ ($n = 2, 3$) from Montgomery (1973), Hejhal (1994), and Rudnick–Sarnak (1996) (Section 3); and (3) Yuanda Xu's conditional simple-zero lower bound $p_1 = 0.7127406684$ (`arXiv:2611.34546v1`, Theorem 1 & Lemma 2.1). See [`lean/README.md`](lean/README.md) for the exact theorem-by-theorem boundary.
 
 ## Verification
 
@@ -70,7 +70,7 @@ uv run python verify_flint.py
 
 ```bash
 cd paper
-tectonic -X compile main.tex
+tectonic -X compile zeta-distinct-zeros-schur-horn.tex
 ```
 
 ## AI-assisted research and verification disclosure

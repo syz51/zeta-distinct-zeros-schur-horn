@@ -71,18 +71,18 @@ jobs:
         working-directory: scripts
         run: uv run python verify_flint.py
 
-      - name: Install pinned Tectonic & compile paper/main.pdf
+      - name: Install pinned Tectonic & compile paper/zeta-distinct-zeros-schur-horn.pdf
         run: |
           set -euo pipefail
           TECTONIC_VER="0.17.0"
           curl -fsSL "https://github.com/tectonic-typesetting/tectonic/releases/download/tectonic%40${TECTONIC_VER}/tectonic-${TECTONIC_VER}-x86_64-unknown-linux-gnu.tar.gz" \
             | tar -xz
           cd paper
-          ../tectonic -X compile main.tex
-          ls -lh main.pdf
+          ../tectonic -X compile zeta-distinct-zeros-schur-horn.tex
+          ls -lh zeta-distinct-zeros-schur-horn.pdf
 
       - name: Upload compiled PDF artifact
         uses: actions/upload-artifact@v4
         with:
-          name: manuscript-pdf
-          path: paper/main.pdf
+          name: zeta-distinct-zeros-schur-horn-pdf
+          path: paper/zeta-distinct-zeros-schur-horn.pdf
