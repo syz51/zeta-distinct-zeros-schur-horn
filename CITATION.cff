@@ -3,6 +3,7 @@ message: "If you cite this paper or its Lean 4 formalization, please cite it usi
 type: software
 title: "A Sharpened Conditional Lower Bound on the Proportion of Distinct Zeros of zeta(s) via Extended Cubic Schur-Horn Majorization"
 version: 1.0.1
+doi: 10.5281/zenodo.24657737
 date-released: "2026-11-30"
 authors:
   - family-names: Sun

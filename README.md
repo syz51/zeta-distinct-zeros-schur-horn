@@ -1,6 +1,7 @@
 # Distinct Zeros and Multiplicity Tails of $\zeta(s)$ via Extended Cubic Schur–Horn Majorization
 
 [![Verification](https://github.com/syz51/zeta-distinct-zeros-schur-horn/actions/workflows/verify.yml/badge.svg)](https://github.com/syz51/zeta-distinct-zeros-schur-horn/actions/workflows/verify.yml)
+[![DOI](https://zenodo.org/badge/DOI/10.5281/zenodo.24657737.svg)](https://doi.org/10.5281/zenodo.24657737)
 [![License: MIT / CC-BY-4.0](https://img.shields.io/badge/License-MIT%20%2F%20CC--BY--4.0-blue.svg)](LICENSE)
 
 This repository contains the manuscript, Lean 4 formalization (`leanprover/lean4:v4.33.1`, with Mathlib), and 60-digit FLINT / SymPy verification scripts for:
