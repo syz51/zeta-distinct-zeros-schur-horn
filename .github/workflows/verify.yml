@@ -1,4 +1,4 @@
-name: Multi-Kernel Lean 4, FLINT & LaTeX Verification
+name: Multi-Kernel Lean 4, Comparator, FLINT & LaTeX Verification
 
 on:
   push:
@@ -8,7 +8,7 @@ on:
 
 jobs:
   verify-lean:
-    name: Lean 4 (4-Layer Multi-Kernel Verification)
+    name: Lean 4 (Unmodified Upstream Multi-Kernel + Comparator)
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
@@ -27,28 +27,36 @@ jobs:
         working-directory: lean
         run: lake env leanchecker DistinctZeros.Defs DistinctZeros.SpectralZeroBounds DistinctZeros.HermitianSpectral Solution
 
-      - name: Layer 4 — Strict axiom & statement-sync audit (#print axioms)
-        run: python3 scripts/check_axioms.py
-
-      - name: Set up Rust toolchain for Layer 3 external kernel
+      - name: Set up Rust and Go toolchains for upstream comparator + nanoda_bin
         uses: dtolnay/rust-toolchain@stable
 
-      - name: Layer 3 — Independent Rust kernel replay (lean4export + nanoda_bin)
+      - uses: actions/setup-go@v5
+        with:
+          go-version: 'stable'
+
+      - name: Layer 3 & 4 — Official leanprover/comparator (landrun + lean4export + Rust nanoda_bin)
         run: |
           set -euo pipefail
           WORK_DIR="$(mktemp -d)"
-          # Build lean4export against our exact pinned lean-toolchain (v4.33.1)
-          git clone --depth 1 --branch v4.33.0 https://github.com/leanprover/lean4export.git "$WORK_DIR/lean4export"
-          cp lean/lean-toolchain "$WORK_DIR/lean4export/lean-toolchain"
-          (cd "$WORK_DIR/lean4export" && lake build lean4export)
-          # Build independent Rust Lean 4 typechecker nanoda_lib (pinned commit)
+          # 1. Build Zouuup/landrun sandbox
+          git clone --depth 1 https://github.com/Zouuup/landrun.git "$WORK_DIR/landrun"
+          (cd "$WORK_DIR/landrun" && go build -o landrun cmd/landrun/main.go)
+          # 2. Build independent Rust Lean 4 typechecker ammkrn/nanoda_lib (pinned commit)
           git clone https://github.com/ammkrn/nanoda_lib.git "$WORK_DIR/nanoda_lib"
           (cd "$WORK_DIR/nanoda_lib" && git checkout 90b9055e25a4e4a3fd0ad324649af8576dfa5754 && cargo build --release)
-          # Export all 21 paper theorems from comparator.json and independently typecheck in Rust
-          python3 -c 'import json; print("\n".join(json.load(open("lean/comparator.json"))["theorem_names"]))' \
-            | (cd lean && xargs lake env "$WORK_DIR/lean4export/.lake/build/bin/lean4export" Solution -- > /tmp/distinct_zeros.export)
-          test "$(wc -l < /tmp/distinct_zeros.export)" -gt 1000
-          (cd lean && "$WORK_DIR/nanoda_lib/target/release/nanoda_bin" nanoda_config.json)
+          # 3. Build official leanprover/comparator + its matched lean4export against our pinned lean-toolchain (v4.33.1)
+          git clone https://github.com/leanprover/comparator.git "$WORK_DIR/comparator"
+          (cd "$WORK_DIR/comparator" && git checkout 3927ad383f)
+          cp lean/lean-toolchain "$WORK_DIR/comparator/lean-toolchain"
+          (cd "$WORK_DIR/comparator" && lake build lean4export comparator)
+          # 4. Run official upstream comparator judge (Statement vs Solution + axiom check + Rust nanoda_bin + C++ kernel replay)
+          export COMPARATOR_LANDRUN="$WORK_DIR/landrun/landrun"
+          export COMPARATOR_LEAN4EXPORT="$WORK_DIR/comparator/.lake/packages/lean4export/.lake/build/bin/lean4export"
+          export COMPARATOR_NANODA="$WORK_DIR/nanoda_lib/target/release/nanoda_bin"
+          (cd lean && lake env "$WORK_DIR/comparator/.lake/build/bin/comparator" comparator.json)
+
+      - name: Supplementary local check script (#print axioms + kernel Expr equality)
+        run: python3 scripts/check_axioms.py
 
   verify-flint-and-paper:
     name: FLINT / SymPy Certificates & LaTeX PDF Build

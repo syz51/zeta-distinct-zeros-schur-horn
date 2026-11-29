@@ -27,7 +27,8 @@
     "DistinctZeros.hermitian_psd_multiplicity_tail_bound",
     "DistinctZeros.hermitian_psd_trace4_holder_bound",
     "DistinctZeros.cycle_l1_parity_cliff_sharp_all",
-    "DistinctZeros.multiplicity_tail_closed_form_min"
+    "DistinctZeros.multiplicity_tail_closed_form_min",
+    "DistinctZeros.quarticWindow_strassen_primal_positive"
   ],
   "permitted_axioms": [
     "propext",

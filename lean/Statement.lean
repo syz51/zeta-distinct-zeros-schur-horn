@@ -231,4 +231,29 @@ theorem multiplicity_tail_closed_form_min {M2 M3 : ℝ} {k : ℕ}
       (M3 - M2 ^ 2) / ((k : ℝ) ^ 2 - 2 * (k : ℝ) * M2 + M3) ≤
         (x₀ ^ 2 - 2 * x₀ * M2 + M3) / ((k : ℝ) - x₀) ^ 2 := by sorry
 
+theorem quarticWindow_strassen_primal_positive :
+    let p1 : ℝ := 7127406684 / 10000000000
+    let M2 : ℝ := (2 * ∫ s in (0 : ℝ)..(1 / 2 : ℝ), (quarticWindow s) ^ 2) +
+      (4 * ∫ u in (0 : ℝ)..(1 / 2 : ℝ), quarticWindow u *
+        (u * (∫ v in (0 : ℝ)..u, quarticWindow v) +
+          ∫ v in u..(1 / 2 : ℝ), v * quarticWindow v))
+    let M3 : ℝ := (2 * ∫ s in (0 : ℝ)..(1 / 2 : ℝ), (quarticWindow s) ^ 3) +
+      3 * (4 * ∫ u in (0 : ℝ)..(1 / 2 : ℝ), quarticWindow u *
+        (u * (∫ v in (0 : ℝ)..u, (quarticWindow v) ^ 2) +
+          ∫ v in u..(1 / 2 : ℝ), v * (quarticWindow v) ^ 2))
+    let B : ℝ := 6 - 5 * M2 + M3 + p1 / 4
+    let tstar : ℝ := (1 / 12 : ℝ) * Real.sqrt (p1 / B)
+    let a1 : ℝ := 5 / 6 - 6 * tstar
+    let a2 : ℝ := 5 * tstar - 1 / 6
+    let x0 : ℝ := a2 / (2 * tstar)
+    let c1 : ℝ := 1 - a1 - a2 ^ 2 / (4 * tstar)
+    let nu2 : ℝ := (3 * (1 - p1) - (M2 - p1 * x0)) / 2
+    let nu3 : ℝ := ((M2 - p1 * x0) - 2 * (1 - p1)) / 3
+    (1 / 18 : ℝ) ≤ tstar ∧ tstar ≤ 1 / 6 ∧
+    0 < nu2 ∧ 0 < nu3 ∧
+    p1 + 2 * nu2 + 3 * nu3 = 1 ∧
+    (p1 / x0) * x0 ^ 2 + 4 * nu2 + 9 * nu3 = M2 ∧
+    (p1 / x0) * x0 ^ 3 + 8 * nu2 + 27 * nu3 = M3 ∧
+    a1 + a2 * M2 - tstar * M3 + c1 * p1 = p1 + nu2 + nu3 := by sorry
+
 end DistinctZeros

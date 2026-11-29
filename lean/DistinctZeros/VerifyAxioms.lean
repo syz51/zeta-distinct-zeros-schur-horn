@@ -33,3 +33,4 @@ Checked automatically by `scripts/check_axioms.py` and GitHub Actions CI.
 #print axioms DistinctZeros.hermitian_psd_trace4_holder_bound
 #print axioms DistinctZeros.cycle_l1_parity_cliff_sharp_all
 #print axioms DistinctZeros.multiplicity_tail_closed_form_min
+#print axioms DistinctZeros.quarticWindow_strassen_primal_positive

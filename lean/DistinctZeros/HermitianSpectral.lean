@@ -361,6 +361,120 @@ theorem multiplicity_tail_closed_form_min {M2 M3 : ℝ} {k : ℕ}
     have hsq : 0 ≤ (((k : ℝ) - M2) * x₀ - ((k : ℝ) * M2 - M3)) ^ 2 := sq_nonneg _
     linarith
 
+private lemma strassen_primal_gap_identity {p1 M2 M3 tstar : ℝ}
+    (ht1 : (1 / 18 : ℝ) ≤ tstar)
+    (hM3 : let x0 := (5 * tstar - 1 / 6) / (2 * tstar)
+           let nu2 := (3 * (1 - p1) - (M2 - p1 * x0)) / 2
+           let nu3 := ((M2 - p1 * x0) - 2 * (1 - p1)) / 3
+           (p1 / x0) * x0 ^ 3 + 8 * nu2 + 27 * nu3 = M3) :
+    let x0 := (5 * tstar - 1 / 6) / (2 * tstar)
+    let nu2 := (3 * (1 - p1) - (M2 - p1 * x0)) / 2
+    let nu3 := ((M2 - p1 * x0) - 2 * (1 - p1)) / 3
+    (5 / 6 - 6 * tstar) + (5 * tstar - 1 / 6) * M2 - tstar * M3 +
+      (1 - (5 / 6 - 6 * tstar) - (5 * tstar - 1 / 6) ^ 2 / (4 * tstar)) * p1 =
+    p1 + nu2 + nu3 := by
+  dsimp only at hM3 ⊢
+  have hts_ne : tstar ≠ 0 := by linarith
+  have hx0_ne : (5 * tstar - 1 / 6) / (2 * tstar) ≠ 0 :=
+    ne_of_gt (div_pos (by linarith) (by linarith))
+  rw [← hM3]
+  field_simp [hts_ne, hx0_ne]
+  ring
+
+/-- **Theorem 3f (Theorem 1.2(ii) Exact Zero-Duality-Gap Primal Positivity on `quarticWindow`):**
+For the exact kernel-certified `intervalIntegral` moments `M₂(ψ)` and `M₃(ψ)` of `quarticWindow`
+and Xu's `p₁ = 7127406684 / 10^10`, at the stationary parameter `t* = (1/12) √(p₁ / B)`
+(`B = 6 - 5 M₂ + M₃ + p₁/4`), proves inside Lean 4:
+1. `t* ∈ [1/18, 1/6]`;
+2. strictly positive multiplicity weights `ν₂* > 0` and `ν₃* > 0`;
+3. exact moment matching (`N = 1`, `M₂`, `M₃`) by the 4-point spectrum `{0, x₀*, 2, 3}`;
+4. exact zero duality gap `a₁(t*) + a₂(t*) M₂ - t* M₃ + c₁(t*) p₁ = p₁ + ν₂* + ν₃*`. -/
+theorem quarticWindow_strassen_primal_positive :
+    let p1 : ℝ := 7127406684 / 10000000000
+    let M2 : ℝ := (2 * ∫ s in (0 : ℝ)..(1 / 2 : ℝ), (quarticWindow s) ^ 2) +
+      (4 * ∫ u in (0 : ℝ)..(1 / 2 : ℝ), quarticWindow u *
+        (u * (∫ v in (0 : ℝ)..u, quarticWindow v) +
+          ∫ v in u..(1 / 2 : ℝ), v * quarticWindow v))
+    let M3 : ℝ := (2 * ∫ s in (0 : ℝ)..(1 / 2 : ℝ), (quarticWindow s) ^ 3) +
+      3 * (4 * ∫ u in (0 : ℝ)..(1 / 2 : ℝ), quarticWindow u *
+        (u * (∫ v in (0 : ℝ)..u, (quarticWindow v) ^ 2) +
+          ∫ v in u..(1 / 2 : ℝ), v * (quarticWindow v) ^ 2))
+    let B : ℝ := 6 - 5 * M2 + M3 + p1 / 4
+    let tstar : ℝ := (1 / 12 : ℝ) * Real.sqrt (p1 / B)
+    let a1 : ℝ := 5 / 6 - 6 * tstar
+    let a2 : ℝ := 5 * tstar - 1 / 6
+    let x0 : ℝ := a2 / (2 * tstar)
+    let c1 : ℝ := 1 - a1 - a2 ^ 2 / (4 * tstar)
+    let nu2 : ℝ := (3 * (1 - p1) - (M2 - p1 * x0)) / 2
+    let nu3 : ℝ := ((M2 - p1 * x0) - 2 * (1 - p1)) / 3
+    (1 / 18 : ℝ) ≤ tstar ∧ tstar ≤ 1 / 6 ∧
+    0 < nu2 ∧ 0 < nu3 ∧
+    p1 + 2 * nu2 + 3 * nu3 = 1 ∧
+    (p1 / x0) * x0 ^ 2 + 4 * nu2 + 9 * nu3 = M2 ∧
+    (p1 / x0) * x0 ^ 3 + 8 * nu2 + 27 * nu3 = M3 ∧
+    a1 + a2 * M2 - tstar * M3 + c1 * p1 = p1 + nu2 + nu3 := by
+  dsimp only
+  rw [quarticWindow_M2_exact, quarticWindow_M3_exact]
+  set p1 : ℝ := 7127406684 / 10000000000
+  set M2 : ℝ := 584322118 / 439962985
+  set M3 : ℝ := 12050710340847 / 6114165602545
+  set B : ℝ := 6 - 5 * M2 + M3 + p1 / 4
+  set tstar : ℝ := (1 / 12 : ℝ) * Real.sqrt (p1 / B)
+  have hB_pos : 0 < B := by dsimp [B, M2, M3, p1]; norm_num
+  have hp1_pos : 0 < p1 := by dsimp [p1]; norm_num
+  have hts_nn : 0 ≤ tstar := by dsimp [tstar]; positivity
+  have hts_sq : tstar ^ 2 = p1 / (144 * B) := by
+    dsimp [tstar]
+    rw [mul_pow, Real.sq_sqrt (div_nonneg (le_of_lt hp1_pos) (le_of_lt hB_pos))]
+    ring
+  have hts_lo_sq : (5727 / 100000 : ℝ) ^ 2 < p1 / (144 * B) := by
+    dsimp [B, M2, M3, p1]; norm_num
+  have hts_hi_sq : p1 / (144 * B) < (5729 / 100000 : ℝ) ^ 2 := by
+    dsimp [B, M2, M3, p1]; norm_num
+  have hts_gt : (5727 / 100000 : ℝ) < tstar := by nlinarith
+  have hts_lt : tstar < (5729 / 100000 : ℝ) := by nlinarith
+  have ht1 : (1 / 18 : ℝ) ≤ tstar := by linarith
+  have ht2 : tstar ≤ 1 / 6 := by linarith
+  have hts_pos : 0 < tstar := by linarith
+  have hts_ne : tstar ≠ 0 := ne_of_gt hts_pos
+  set x0 : ℝ := (5 * tstar - 1 / 6) / (2 * tstar)
+  have hx0_pos : 0 < x0 := by
+    dsimp [x0]; exact div_pos (by linarith) (by linarith)
+  have hx0_ne : x0 ≠ 0 := ne_of_gt hx0_pos
+  have hx0_lo : (1044 / 1000 : ℝ) < x0 := by
+    dsimp [x0]; rw [lt_div_iff₀ (by linarith : (0 : ℝ) < 2 * tstar)]; linarith
+  have hx0_hi : x0 < (1046 / 1000 : ℝ) := by
+    dsimp [x0]; rw [div_lt_iff₀ (by linarith : (0 : ℝ) < 2 * tstar)]; linarith
+  have hnu2_pos : 0 < (3 * (1 - p1) - (M2 - p1 * x0)) / 2 := by
+    have h1 : M2 - p1 * (1044 / 1000) < 3 * (1 - p1) := by dsimp [M2, p1]; norm_num
+    nlinarith [hx0_lo, hp1_pos]
+  have hnu3_pos : 0 < ((M2 - p1 * x0) - 2 * (1 - p1)) / 3 := by
+    have h1 : 2 * (1 - p1) < M2 - p1 * (1046 / 1000) := by dsimp [M2, p1]; norm_num
+    nlinarith [hx0_hi, hp1_pos]
+  have hN_eq : p1 + 2 * ((3 * (1 - p1) - (M2 - p1 * x0)) / 2) +
+      3 * (((M2 - p1 * x0) - 2 * (1 - p1)) / 3) = 1 := by ring
+  have hM2_eq : (p1 / x0) * x0 ^ 2 + 4 * ((3 * (1 - p1) - (M2 - p1 * x0)) / 2) +
+      9 * (((M2 - p1 * x0) - 2 * (1 - p1)) / 3) = M2 := by
+    field_simp [hx0_ne]; ring
+  have hM3_eq : (p1 / x0) * x0 ^ 3 + 8 * ((3 * (1 - p1) - (M2 - p1 * x0)) / 2) +
+      27 * (((M2 - p1 * x0) - 2 * (1 - p1)) / 3) = M3 := by
+    have hB_ts : 144 * tstar ^ 2 * B = p1 := by
+      have hB_ne : B ≠ 0 := ne_of_gt hB_pos
+      rw [hts_sq]; field_simp [hB_ne]
+    have hstep : (p1 / x0) * x0 ^ 3 + 8 * ((3 * (1 - p1) - (M2 - p1 * x0)) / 2) +
+        27 * (((M2 - p1 * x0) - 2 * (1 - p1)) / 3) - M3 =
+        (p1 - 144 * tstar ^ 2 * B) / (144 * tstar ^ 2) := by
+      dsimp only [x0, B]
+      field_simp [hx0_ne, hts_ne]
+      ring
+    rw [hB_ts, sub_self, zero_div] at hstep
+    linarith
+  have hgap : (5 / 6 - 6 * tstar) + (5 * tstar - 1 / 6) * M2 - tstar * M3 +
+      (1 - (5 / 6 - 6 * tstar) - (5 * tstar - 1 / 6) ^ 2 / (4 * tstar)) * p1 =
+      p1 + (3 * (1 - p1) - (M2 - p1 * x0)) / 2 + ((M2 - p1 * x0) - 2 * (1 - p1)) / 3 :=
+    strassen_primal_gap_identity ht1 hM3_eq
+  exact ⟨ht1, ht2, hnu2_pos, hnu3_pos, hN_eq, hM2_eq, hM3_eq, hgap⟩
+
 /-! ## Non-Vacuity Witness on an Actual Complex Hermitian PSD Matrix -/
 
 /-- Witness 5: Concrete `2 × 2` Hermitian PSD matrix `H = [[1, 0], [0, 2]]` exercising

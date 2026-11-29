@@ -5,18 +5,18 @@ This directory contains a Lean 4 formalization (`leanprover/lean4:v4.33.1`, with
 ## File layout
 
 - [`DistinctZeros/Defs.lean`](DistinctZeros/Defs.lean) — the five pure mathematical definitions (`cubicMinorant`, `quarticWindow`, `cycleL1Aux`, `cycleL1`, `quadraticTangentMinorant`), with zero proofs.
-- [`Statement.lean`](Statement.lean) — a short, human-readable specification listing all 26 formalized theorem statements without proof bodies, paired with [`comparator.json`](comparator.json) (`"challenge_module": "Statement"`, `"solution_module": "Solution"`, `"enable_nanoda": true`). `Statement` is intentionally excluded from `defaultTargets` so that `lake build --wfail` verifies only the zero-`sorry` proof libraries.
+- [`Statement.lean`](Statement.lean) — a short, human-readable specification listing all 27 formalized theorem statements without proof bodies, paired with [`comparator.json`](comparator.json) (`"challenge_module": "Statement"`, `"solution_module": "Solution"`, `"enable_nanoda": true`). `Statement` is intentionally excluded from `defaultTargets` so that `lake build --wfail` verifies only the zero-`sorry` proof libraries.
 - [`DistinctZeros/SpectralZeroBounds.lean`](DistinctZeros/SpectralZeroBounds.lean) — zero-`sorry` proofs of the 21 convexity, doubly-stochastic Schur–Horn, exact quartic `intervalIntegral`, parity-cliff, Strassen, and multiplicity-tail theorems, plus 4 non-vacuity `example` witnesses.
-- [`DistinctZeros/HermitianSpectral.lean`](DistinctZeros/HermitianSpectral.lean) — zero-`sorry` proofs of the 5 matrix-level and sharpness theorems (`hermitian_psd_distinct_zeros_bound`, `hermitian_psd_multiplicity_tail_bound`, `hermitian_psd_trace4_holder_bound`, `cycle_l1_parity_cliff_sharp_all`, `multiplicity_tail_closed_form_min`) plus 1 concrete `2 × 2` complex Hermitian PSD matrix witness.
-- [`Solution.lean`](Solution.lean) and [`DistinctZeros.lean`](DistinctZeros.lean) — top-level entry points exporting all 26 proved theorems with zero `sorry`.
+- [`DistinctZeros/HermitianSpectral.lean`](DistinctZeros/HermitianSpectral.lean) — zero-`sorry` proofs of the 6 matrix-level and sharpness theorems (`hermitian_psd_distinct_zeros_bound`, `hermitian_psd_multiplicity_tail_bound`, `hermitian_psd_trace4_holder_bound`, `cycle_l1_parity_cliff_sharp_all`, `multiplicity_tail_closed_form_min`, `quarticWindow_strassen_primal_positive`) plus 1 concrete `2 × 2` complex Hermitian PSD matrix witness.
+- [`Solution.lean`](Solution.lean) and [`DistinctZeros.lean`](DistinctZeros.lean) — top-level entry points exporting all 27 proved theorems with zero `sorry`.
 - [`DistinctZeros/VerifyAxioms.lean`](DistinctZeros/VerifyAxioms.lean) — `#print axioms` audit target checked by `../scripts/check_axioms.py`.
-- [`nanoda_config.json`](nanoda_config.json) — configuration for independent type-checking with the Rust kernel `nanoda_bin`.
+- [`nanoda_config.json`](nanoda_config.json) — configuration for standalone independent type-checking with the Rust kernel `nanoda_bin`.
 
 ## What is formalized and what is not
 
 To keep the formal-to-paper boundary completely transparent:
 
-**Formalized in Lean 4 (26 theorems, zero `sorry`, standard axioms `{propext, Classical.choice, Quot.sound}` only):**
+**Formalized in Lean 4 (27 theorems, zero `sorry`, standard axioms `{propext, Classical.choice, Quot.sound}` only):**
 
 1. **Extended cubic Schur–Horn distinct-zero chain (Section 2 of the paper):**
    - `cubicMinorant_le_poly` and `cubicMinorant_convex` (Proposition 2.1): pointwise domination $\varphi_t(x) \le -a_2 x^2 + t x^3$ and convexity on $[0, \infty)$ for all $t \in [\frac{1}{18}, \frac{1}{6}]$.
@@ -30,10 +30,10 @@ To keep the formal-to-paper boundary completely transparent:
 3. **Sharpness and optimality (Section 5 of the paper):**
    - `cycle_l1_parity_cliff_upper`, `cycle_l1_parity_cliff_sharp`, and `cycle_l1_parity_cliff_sharp_all` (Theorem 1.2 / Proposition 5.1): exact $n$-cycle $\ell^1$ perimeter law $\sup_{s \in [-a,a]^n} \sum_{j=1}^n \lvert s_j - s_{j+1}\rvert = 4 \lfloor n/2 \rfloor a$, sharp for every $n \ge 2$, proving that $n = 3$ is the unique free bandwidth upgrade ($a \le \frac{1}{2}$) inside Rudnick–Sarnak's $\sum \lvert \xi_j \rvert < 2$ zone while $n = 4$ collapses to $a \le \frac{1}{4}$.
    - `hermitian_psd_trace4_holder_bound` (Theorem 1.2(i)): finite-matrix Hölder bound $(\mathrm{Re}\,\mathrm{Tr}(H^2))^3 \le (\mathrm{Re}\,\mathrm{Tr}(H))^2 \cdot \mathrm{Re}\,\mathrm{Tr}(H^4)$ directly on arbitrary complex Hermitian PSD matrices `H : Matrix n n ℂ`.
-   - `strassen_cubic_primal_optimality` (Theorem 1.2 / Proposition 5.2): exact zero-duality-gap primal–dual equality on 3-point multiplicities $(\nu_1, \nu_2, \nu_3)$ and the 4-point eigenvalue spectrum $\{0, x_0, 2, 3\}$.
+   - `strassen_cubic_primal_optimality` and `quarticWindow_strassen_primal_positive` (Theorem 1.2 / Proposition 5.2): exact zero-duality-gap primal–dual equality on 3-point multiplicities $(\nu_1, \nu_2, \nu_3)$ and the 4-point eigenvalue spectrum $\{0, x_0, 2, 3\}$, together with strict positivity $\nu_2^{\ast}, \nu_3^{\ast} > 0$, $t^{\ast} \in [\frac{1}{18}, \frac{1}{6}]$, and exact moment matching on `quarticWindow`.
 4. **Zero-mollifier $m \ge k$ multiplicity-tail master theorem (Section 6 of the paper):**
    - `quadraticTangentMinorant_le_poly`, `quadraticTangentMinorant_convex`, `schur_horn_quadraticTangentMinorant_bound`, `schur_horn_multiplicity_tail_from_doubly_stochastic`, and `hermitian_psd_multiplicity_tail_bound` (Theorem 1.3 / Proposition 6.1): Hermitian spectral theorem + doubly-stochastic Schur–Horn inequality for $\Phi_{x_0}(x) = x(\max(0, x - x_0))^2$ proved directly on `H : Matrix n n ℂ`.
-   - `strassen_tail_primal_optimality` and `multiplicity_tail_closed_form_min` (Proposition 6.2): exact zero-duality-gap primal–dual equality on 2-point multiplicities $(\nu_1, \nu_k)$ and 3-point spectrum $\{0, x_0, k\}$, plus exact closed-form minimizer $x_0^* = \frac{k M_2 - M_3}{k - M_2} \in [1, k)$.
+   - `strassen_tail_primal_optimality` and `multiplicity_tail_closed_form_min` (Proposition 6.2): exact zero-duality-gap primal–dual equality on 2-point multiplicities $(\nu_1, \nu_k)$ and 3-point spectrum $\{0, x_0, k\}$, plus exact closed-form minimizer $x_0^{\ast} = \frac{k M_2 - M_3}{k - M_2} \in [1, k)$.
    - `quarticWindow_multiplicity_tail_certificates` (Theorem 1.3 numerical core): exact `intervalIntegral` certification on `quarticWindow` of pure $n = 3$ simple zeros ($1 - h_2 > 0.685556$), $m \ge 3$ tails ($h_3 < 0.068967$, $h_3 / 3 < 0.022989$), and $m \ge 4$ tails ($h_4 < 0.028187$, $h_4 / 4 < 0.007047$).
 
 **Not formalized in Lean 4 (proved analytically in the paper and/or cited from primary literature):**
@@ -41,7 +41,7 @@ To keep the formal-to-paper boundary completely transparent:
 - The Riemann Hypothesis itself, the definition of $\zeta(s)$, and the counting functions $N(T), N_s(T), N_d(T), N_{\ge k}(T)$.
 - Yuanda Xu's conditional simple-zero lower bound $p_1 = 0.7127406684$ (`arXiv:2611.34546v1`, Theorem 1) and dyadic-to-interval conversion (Lemma 2.1) — a 26-page mollified mixed-moment preprint not itself formalized in Lean.
 - The analytic number theory asymptotics connecting the normalized traces $\frac{1}{N} \mathrm{Tr}(H^n)$ ($n = 2, 3$) of the Bochner positive-semidefinite zero matrix $H$ to the integral functionals $M_2(\psi)$ and $M_3(\psi)$ under RH via Montgomery (1973), Hejhal (1994), and Rudnick–Sarnak (1996), proved analytically in Section 3 of the paper (formalizing Hejhal's triple correlation and Rudnick–Sarnak's $n$-level correlation from Mathlib's `riemannZeta` would require a separate multi-month analytic number theory library).
-- The supplementary numerical comparisons in `../scripts/verify_flint.py` (60-digit FLINT ball arithmetic for the cosine windows, exact $n = 2$ Euler–Lagrange minimum $\mu_2^*$, positivity of $(\nu_2^*, \nu_3^*)$ at $t^*$, and high-degree polynomial variational ceiling `0.8549257193`).
+- Background comparison figures in `../scripts/verify_flint.py` (not used to prove Theorems 1.1–1.3): 60-digit FLINT ball arithmetic for the cosine comparison windows in Table 1, the classical $n = 2$ bandlimited baseline $\mu_2^{\ast} = \frac{1}{2} + \frac{1}{\sqrt{2}}\cot(\frac{1}{\sqrt{2}})$ of Carneiro–Chandee–Littmann–Milinovich (2017, Cor. 14), and the empirical degree-12 polynomial variational ceiling `0.8549257193` in Remark 4.2.
 
 ## Checking the formalization
 
