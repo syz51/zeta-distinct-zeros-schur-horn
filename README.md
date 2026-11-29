@@ -6,7 +6,7 @@
 
 This repository contains the manuscript, Lean 4 formalization (`leanprover/lean4:v4.33.1`, with Mathlib), and 60-digit FLINT / SymPy verification scripts for:
 
-> **Yizhe Sun**, *A Sharpened Conditional Lower Bound on the Proportion of Distinct Zeros of $\zeta(s)$ via Extended Cubic Schur–Horn Majorization* (2026).
+> **Yizhe Sun**, *A Sharpened Conditional Lower Bound on the Proportion of Distinct Zeros of* $\zeta(s)$ *via Extended Cubic Schur–Horn Majorization* (2026).
 
 ## Main results
 

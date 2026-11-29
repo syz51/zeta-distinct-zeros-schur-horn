@@ -1,6 +1,6 @@
 # The Lean Formalization and the Paper
 
-This directory contains a Lean 4 formalization (`leanprover/lean4:v4.33.1`, with Mathlib pinned in `lakefile.toml` and `lake-manifest.json`) of the algebraic, convex-analytic, combinatorial, and exact-rational moment parts of *A Sharpened Conditional Lower Bound on the Proportion of Distinct Zeros of $\zeta(s)$ via Extended Cubic Schur–Horn Majorization* (`../paper/zeta-distinct-zeros-schur-horn.pdf`).
+This directory contains a Lean 4 formalization (`leanprover/lean4:v4.33.1`, with Mathlib pinned in `lakefile.toml` and `lake-manifest.json`) of the algebraic, convex-analytic, combinatorial, and exact-rational moment parts of *A Sharpened Conditional Lower Bound on the Proportion of Distinct Zeros of* $\zeta(s)$ *via Extended Cubic Schur–Horn Majorization* (`../paper/zeta-distinct-zeros-schur-horn.pdf`).
 
 ## File layout
 
