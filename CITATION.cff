@@ -9,6 +9,7 @@ authors:
   - family-names: Sun
     given-names: Yizhe
     email: syzroy@gmail.com
+    orcid: "https://orcid.org/0009-0005-6505-5461"
 repository-code: "https://github.com/syz51/zeta-distinct-zeros-schur-horn"
 license: MIT
 keywords:
