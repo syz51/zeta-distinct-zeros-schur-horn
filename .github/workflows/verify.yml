@@ -1,0 +1,80 @@
+name: Multi-Kernel Lean 4, FLINT & LaTeX Verification
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+jobs:
+  verify-lean:
+    name: Lean 4 (4-Layer Multi-Kernel Verification)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Layer 1 — Build Lean 4 Solution with --wfail (zero warnings, zero sorry)
+        uses: leanprover/lean-action@v1
+        with:
+          lake-package-directory: lean
+          build-args: "--wfail"
+
+      - name: Layer 1b — Typecheck human-readable Statement.lean specification
+        working-directory: lean
+        run: lake build Statement
+
+      - name: Layer 2 — Bundled Lean kernel replay (leanchecker)
+        working-directory: lean
+        run: lake env leanchecker DistinctZeros.Defs DistinctZeros.SpectralZeroBounds Solution
+
+      - name: Layer 4 — Strict axiom & statement-sync audit (#print axioms)
+        run: python3 scripts/check_axioms.py
+
+      - name: Set up Rust toolchain for Layer 3 external kernel
+        uses: dtolnay/rust-toolchain@stable
+
+      - name: Layer 3 — Independent Rust kernel replay (lean4export + nanoda_bin)
+        run: |
+          set -euo pipefail
+          WORK_DIR="$(mktemp -d)"
+          # Build lean4export against our exact pinned lean-toolchain (v4.33.1)
+          git clone --depth 1 --branch v4.33.0 https://github.com/leanprover/lean4export.git "$WORK_DIR/lean4export"
+          cp lean/lean-toolchain "$WORK_DIR/lean4export/lean-toolchain"
+          (cd "$WORK_DIR/lean4export" && lake build lean4export)
+          # Build independent Rust Lean 4 typechecker nanoda_lib (pinned commit)
+          git clone https://github.com/ammkrn/nanoda_lib.git "$WORK_DIR/nanoda_lib"
+          (cd "$WORK_DIR/nanoda_lib" && git checkout 90b9055e25a4e4a3fd0ad324649af8576dfa5754 && cargo build --release)
+          # Export all 21 paper theorems from comparator.json and independently typecheck in Rust
+          python3 -c 'import json; print("\n".join(json.load(open("lean/comparator.json"))["theorem_names"]))' \
+            | (cd lean && xargs lake env "$WORK_DIR/lean4export/.lake/build/bin/lean4export" Solution -- > /tmp/distinct_zeros.export)
+          test "$(wc -l < /tmp/distinct_zeros.export)" -gt 1000
+          (cd lean && "$WORK_DIR/nanoda_lib/target/release/nanoda_bin" nanoda_config.json)
+
+  verify-flint-and-paper:
+    name: FLINT / SymPy Certificates & LaTeX PDF Build
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Set up uv
+        uses: astral-sh/setup-uv@v5
+
+      - name: Run 60-digit FLINT + exact SymPy verification
+        working-directory: scripts
+        run: uv run python verify_flint.py
+
+      - name: Install pinned Tectonic & compile paper/main.pdf
+        run: |
+          set -euo pipefail
+          TECTONIC_VER="0.17.0"
+          curl -fsSL "https://github.com/tectonic-typesetting/tectonic/releases/download/tectonic%40${TECTONIC_VER}/tectonic-${TECTONIC_VER}-x86_64-unknown-linux-gnu.tar.gz" \
+            | tar -xz
+          cd paper
+          ../tectonic -X compile main.tex
+          ls -lh main.pdf
+
+      - name: Upload compiled PDF artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: manuscript-pdf
+          path: paper/main.pdf

@@ -1,0 +1,31 @@
+cff-version: 1.2.0
+message: "If you cite this paper or its Lean 4 formalization, please cite it using the metadata below."
+type: software
+title: "A Sharpened Conditional Lower Bound on the Proportion of Distinct Zeros of zeta(s) via Extended Cubic Schur-Horn Majorization"
+version: 1.0.0
+date-released: "2026-11-30"
+authors:
+  - family-names: Sun
+    given-names: Yizhe
+    email: syzroy@gmail.com
+repository-code: "https://github.com/syz51/zeta-distinct-zeros-schur-horn"
+license:
+  - MIT
+  - CC-BY-4.0
+keywords:
+  - Riemann zeta function
+  - distinct zeros
+  - zero multiplicities
+  - Schur-Horn majorization
+  - triple correlation
+  - Rudnick-Sarnak
+  - Lean 4
+  - formal verification
+abstract: >-
+  Companion manuscript, Lean 4 formalization (v4.33.1 with Mathlib, verified with
+  leanchecker and the independent Rust kernel nanoda_bin), and 60-digit FLINT/SymPy
+  verification suite establishing under the Riemann Hypothesis that at least 85.492571%
+  of the nontrivial zeros of zeta(s) are distinct, proving sharpness via the exact
+  n-cycle parity-cliff bandwidth law and zero-duality-gap Strassen optimality, and
+  deriving zero-mollifier m >= k multiplicity-tail bounds from a single three-term
+  rational quartic window.

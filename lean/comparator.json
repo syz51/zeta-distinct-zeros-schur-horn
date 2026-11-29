@@ -1,0 +1,33 @@
+{
+  "challenge_module": "Statement",
+  "solution_module": "Solution",
+  "theorem_names": [
+    "DistinctZeros.cubicMinorant_le_poly",
+    "DistinctZeros.cubicMinorant_convex",
+    "DistinctZeros.extended_cubic_integer_bound",
+    "DistinctZeros.extended_cubic_schur_horn_distinct_zeros",
+    "DistinctZeros.schur_horn_cubicMinorant_bound",
+    "DistinctZeros.schur_horn_distinct_zeros_from_doubly_stochastic",
+    "DistinctZeros.quarticWindow_ge_lower",
+    "DistinctZeros.quarticWindow_integral_eq_one",
+    "DistinctZeros.gini_cubic_symmetry_identity",
+    "DistinctZeros.quarticWindow_M2_exact",
+    "DistinctZeros.quarticWindow_M3_exact",
+    "DistinctZeros.quarticWindow_distinct_zeros_certificate",
+    "DistinctZeros.cycle_l1_parity_cliff_upper",
+    "DistinctZeros.cycle_l1_parity_cliff_sharp",
+    "DistinctZeros.strassen_cubic_primal_optimality",
+    "DistinctZeros.quadraticTangentMinorant_le_poly",
+    "DistinctZeros.quadraticTangentMinorant_convex",
+    "DistinctZeros.schur_horn_quadraticTangentMinorant_bound",
+    "DistinctZeros.schur_horn_multiplicity_tail_from_doubly_stochastic",
+    "DistinctZeros.strassen_tail_primal_optimality",
+    "DistinctZeros.quarticWindow_multiplicity_tail_certificates"
+  ],
+  "permitted_axioms": [
+    "propext",
+    "Quot.sound",
+    "Classical.choice"
+  ],
+  "enable_nanoda": true
+}

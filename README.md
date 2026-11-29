@@ -1,0 +1,83 @@
+# Distinct Zeros and Multiplicity Tails of $\zeta(s)$ via Extended Cubic Schur–Horn Majorization
+
+[![Verification](https://github.com/syz51/zeta-distinct-zeros-schur-horn/actions/workflows/verify.yml/badge.svg)](https://github.com/syz51/zeta-distinct-zeros-schur-horn/actions/workflows/verify.yml)
+[![License: MIT / CC-BY-4.0](https://img.shields.io/badge/License-MIT%20%2F%20CC--BY--4.0-blue.svg)](LICENSE)
+
+This repository contains the manuscript, Lean 4 formalization (`leanprover/lean4:v4.33.1`, with Mathlib), and 60-digit FLINT / SymPy verification scripts for:
+
+> **Yizhe Sun**, *A Sharpened Conditional Lower Bound on the Proportion of Distinct Zeros of $\zeta(s)$ via Extended Cubic Schur–Horn Majorization* (2026).
+
+## Main results
+
+Assuming the Riemann Hypothesis (RH), using a single three-term even rational quartic window on $\left[-\frac{1}{2}, \frac{1}{2}\right]$,
+
+$$\psi(s) = \frac{12}{1069}\bigl(100 - 149 s^2 + 120 s^4\bigr),$$
+
+whose second- and third-trace moments $M_2(\psi) = \frac{584322118}{439962985}$ and $M_3(\psi) = \frac{12050710340847}{6114165602545}$ are evaluated symbolically with zero numerical quadrature:
+
+1. **Theorem 1.1 (Distinct zeros under RH):** Combined with Yuanda Xu's conditional simple-zero lower bound $p_1 = 0.7127406684$ (`arXiv:2611.34546v1`, Theorem 1) at $t = \frac{1031}{18000}$,
+   $$\liminf_{T \to \infty} \frac{N_d(T)}{N(T)} \;\ge\; 0.85492571$$
+   (exact rational value `0.854925717465...`, improving upon Xu's Theorem 2 bound `0.8536823046` by `+0.00124341...` and sitting within `1.9e-9` of the smooth-window variational ceiling `0.8549257193...`).
+2. **Theorem 1.2 (Sharpness and optimality):**
+   - *Exact $n$-cycle parity-cliff bandwidth law:* $\sup_{s \in [-a,a]^n} \sum_{j=1}^n \lvert s_j - s_{j+1}\rvert = 4\lfloor n/2 \rfloor a$, forcing $a \le \frac{1}{2\lfloor n/2 \rfloor}$ inside Rudnick–Sarnak's $\sum \lvert \xi_j\rvert < 2$ support zone. Thus $n = 3$ is the unique free bandwidth upgrade from $n = 2$ ($a \le \frac{1}{2}$), while $n = 4$ drops to $a \le \frac{1}{4}$ where (under RH, for every smooth even probability density $\psi$ supported in $[-\frac{1}{4}, \frac{1}{4}]$) Hölder's inequality forces $\liminf \frac{1}{N(2T)-N(T)}\mathrm{Tr}(H(\psi)^4) \ge M_2(\psi)^3 > 8$, far above the cubic extremal's eigenvalue fourth moment $\approx 3.276$ (and multiplicity fourth moment $\approx 3.176$).
+   - *Zero-duality-gap Strassen optimality:* For every $t \in [\frac{1}{18}, \frac{1}{6}]$ and nonnegative weights $(\nu_1, \nu_2, \nu_3)$, the cubic Schur–Horn bound attains exact equality on the induced moments of the 4-point eigenvalue spectrum $\{0, x_0(t), 2, 3\}$; for Theorem 1.1's quartic moments at $t^* \approx 0.05728019$, strictly positive weights $\nu_2^*, \nu_3^* > 0$ achieve zero duality gap against the full Strassen majorization LP.
+3. **Theorem 1.3 (Zero-mollifier $m \ge k$ multiplicity tails under RH):** On the same quartic window $\psi$ with zero mollifiers:
+   - Pure $n = 3$ simple zeros ($k = 2$): $\liminf_{T\to\infty} \frac{N_s(T)}{N(T)} \ge 0.685556$ (surpassing Montgomery's $\frac{2}{3}$, Cheer–Goldston's $0.6727$, and Chirre–Gonçalves–de Laat's pair-correlation SDP bound $0.6792$ without mollifiers).
+   - Multiplicity $m \ge 3$ tail: $\limsup_{T\to\infty} \frac{1}{N(T)}\sum_{m_\rho \ge 3} m_\rho \le 0.068967$ (`2.37x` tighter than optimal bandlimited $|\alpha|\le 1$ pair correlation, and `2.32x` tighter than Chirre–Gonçalves–de Laat's SDP pair-correlation bound `0.1604`) and $\limsup_{T\to\infty} \frac{N_{\ge 3}(T)}{N(T)} \le 0.022989$.
+   - Multiplicity $m \ge 4$ tail: $\limsup_{T\to\infty} \frac{1}{N(T)}\sum_{m_\rho \ge 4} m_\rho \le 0.028187$ and $\limsup_{T\to\infty} \frac{N_{\ge 4}(T)}{N(T)} \le 0.007047$.
+
+## Repository layout
+
+- [`paper/main.pdf`](paper/main.pdf) — compiled manuscript PDF (also built from [`paper/main.tex`](paper/main.tex) and [`paper/references.bib`](paper/references.bib) in CI).
+- [`lean/README.md`](lean/README.md) — plain-prose guide to the Lean 4 formalization, theorem-by-theorem mapping to the paper, and exact boundaries.
+- [`lean/Statement.lean`](lean/Statement.lean) — concise, proof-free specification of all 21 formalized theorem statements, paired with [`lean/comparator.json`](lean/comparator.json) (`"enable_nanoda": true`).
+- [`lean/DistinctZeros/Defs.lean`](lean/DistinctZeros/Defs.lean) — the 5 core mathematical definitions.
+- [`lean/DistinctZeros/SpectralZeroBounds.lean`](lean/DistinctZeros/SpectralZeroBounds.lean) — complete zero-`sorry` proofs of all 21 theorems and 4 non-vacuity `example` witnesses.
+- [`lean/Solution.lean`](lean/Solution.lean) & [`lean/DistinctZeros/VerifyAxioms.lean`](lean/DistinctZeros/VerifyAxioms.lean) — verified solution entry point and `#print axioms` audit target.
+- [`scripts/verify_flint.py`](scripts/verify_flint.py) — independent 60-digit FLINT ball-arithmetic and exact SymPy verification of every numerical constant, comparison row, and Strassen primal–dual equality in the paper.
+- [`scripts/check_axioms.py`](scripts/check_axioms.py) — automated check that all 21 theorems in `lean/comparator.json` appear in `Statement.lean` and depend only on `{propext, Classical.choice, Quot.sound}`.
+- [`.github/workflows/verify.yml`](.github/workflows/verify.yml) — CI running all four Lean verification layers (including independent Rust kernel `nanoda_bin`), FLINT/SymPy certification, and Tectonic PDF compilation.
+
+## What is and is not formalized
+
+- **Formalized in Lean 4:** All 21 algebraic, convexity, doubly-stochastic Jensen / Schur–Horn, Gini-symmetry, $n$-cycle parity-cliff, Strassen primal–dual optimality, and exact `intervalIntegral` moment-evaluation theorems (`lean/DistinctZeros/SpectralZeroBounds.lean`). Zero `sorry`, zero custom axioms, checked with `lake build --wfail`, `lake env leanchecker Solution`, `#print axioms`, and the independent Rust typechecker `nanoda_bin`.
+- **Not formalized in Lean 4 (proved analytically in `paper/main.pdf` or cited from primary literature):** The Riemann Hypothesis, the analytic trace asymptotics $\frac{1}{N}\mathrm{Tr}(H^n) \to M_n(\psi)$ ($n = 2, 3$) from Montgomery (1973), Hejhal (1994), and Rudnick–Sarnak (1996) (Section 3), Yuanda Xu's conditional simple-zero bound $p_1 = 0.7127406684$ (`arXiv:2611.34546v1`, Theorem 1 & Lemma 2.1), and the finite-dimensional Hermitian spectral theorem yielding $P_{ij} = \lvert U_{ij}\rvert^2$. See [`lean/README.md`](lean/README.md) for the exact theorem-by-theorem boundary.
+
+## Verification
+
+### Lean 4 (4-layer multi-kernel check)
+
+```bash
+cd lean
+lake build --wfail
+lake build Statement
+lake env leanchecker DistinctZeros.Defs DistinctZeros.SpectralZeroBounds Solution
+cd ..
+uv run --project scripts python scripts/check_axioms.py
+```
+
+Independent Rust kernel verification (`lean4export` + `ammkrn/nanoda_lib` at commit `90b9055`) runs automatically on every push in [`.github/workflows/verify.yml`](.github/workflows/verify.yml).
+
+### 60-digit FLINT and SymPy verification
+
+```bash
+cd scripts
+uv run python verify_flint.py
+```
+
+### Compiling the manuscript
+
+```bash
+cd paper
+tectonic -X compile main.tex
+```
+
+## AI-assisted research and verification disclosure
+
+The human author (Yizhe Sun) conceived and directed the research program, designed the adversarial verification and formal-audit workflow, selected the publication scope, reviewed every proof step and citation, and assumes full scientific responsibility for the paper. Large-language-model agents (Gemini 4 Neon via Antigravity) carried out the primary mathematical derivations, wrote the Lean 4 formalization and Python/FLINT verification scripts, drafted the LaTeX manuscript, and conducted isolated adversarial referee audits. All Layer A claims are independently machine-checked by the Lean 4 kernel (`v4.33.1`), `leanchecker`, and the independent Rust kernel `nanoda_bin`.
+
+## License and citation
+
+- Code, Lean 4 formalization, and verification scripts: **MIT License** ([`LICENSE`](LICENSE)).
+- Manuscript text (`paper/`): **CC-BY-4.0** ([`LICENSE`](LICENSE)).
+- Citation metadata: [`CITATION.cff`](CITATION.cff).

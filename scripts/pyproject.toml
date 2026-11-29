@@ -1,0 +1,9 @@
+[project]
+name = "zeta-distinct-zeros-cert"
+version = "1.0.0"
+description = "Reproducible FLINT ball-arithmetic and SymPy rational certification scripts for Short Note on Distinct Zeros of zeta(s)"
+requires-python = ">=3.11"
+dependencies = [
+    "python-flint>=0.7",
+    "sympy>=1.13",
+]

@@ -1,0 +1,691 @@
+\documentclass[11pt,a4paper]{amsart}
+
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{lmodern}
+\usepackage{amsmath,amssymb,amsthm,mathtools}
+\usepackage{array}
+\usepackage{booktabs}
+\usepackage{enumitem}
+\usepackage{placeins}
+\usepackage{xcolor}
+\usepackage[margin=1in]{geometry}
+\usepackage[colorlinks=true,linkcolor=blue!60!black,citecolor=blue!60!black,urlcolor=blue!60!black]{hyperref}
+
+\theoremstyle{plain}
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+
+\theoremstyle{definition}
+\newtheorem{definition}[theorem]{Definition}
+
+\theoremstyle{remark}
+\newtheorem{remark}[theorem]{Remark}
+
+\numberwithin{equation}{section}
+
+\DeclareMathOperator{\Tr}{Tr}
+\DeclareMathOperator{\supp}{supp}
+\DeclareMathOperator{\diag}{diag}
+\newcommand{\R}{\mathbb{R}}
+\newcommand{\C}{\mathbb{C}}
+\newcommand{\N}{\mathbb{N}}
+\newcommand{\1}{\mathbf{1}}
+
+\title[Distinct Zeros and Multiplicity Tails of $\zeta(s)$ via Cubic Schur--Horn]{%
+  A Sharpened Conditional Lower Bound on the Proportion of Distinct Zeros of $\zeta(s)$ via Extended Cubic Schur--Horn Majorization}
+
+\author{Yizhe Sun}
+\email{syzroy@gmail.com}
+\date{November 30, 2026}
+
+\begin{document}
+
+\begin{abstract}
+Assuming the Riemann Hypothesis (RH), we prove that at least $85.492571\%$ of the nontrivial zeros of the Riemann zeta function $\zeta(s)$ are distinct:
+\[
+  \liminf_{T \to \infty} \frac{N_d(T)}{N(T)} \;\ge\; 0.85492571,
+\]
+improving upon the recent conditional bound $0.8536823046$ of Yuanda Xu (2026) by more than $0.0012434$. The proof combines: (i)~a full one-parameter family ($t \in [\frac{1}{18}, \frac{1}{6}]$) of $C^1$ convex cubic minorants $\varphi_t$ for Schur--Horn spectral majorization, generalizing the fixed endpoint $t = \frac{1}{18}$ sketched by Alp{\"o}ge and Furman (2026); (ii)~a self-contained, frame-free derivation of the second- and third-trace asymptotics via a Bochner positive-semidefinite zero matrix, Montgomery--Hejhal--Rudnick--Sarnak correlation, and a five-line proof of the Gini three-point cancellation identity $4\int_0^1 F(r)^3\,dr + 3 J_2(\psi) = 2$; and (iii)~a single three-term even rational quartic window $\psi(s) = \frac{12}{1069}(100 - 149 s^2 + 120 s^4)$ on $[-\frac{1}{2}, \frac{1}{2}]$ whose moment integrals are exact rational numbers saturating the smooth-window variational ceiling to eight decimal places.
+
+We further establish two structural companions on the same framework: (a)~an exact $n$-cycle parity-cliff bandwidth law $\sup_{s \in [-a,a]^n} \sum_{j=1}^n |s_j - s_{j+1}| = 4\lfloor n/2 \rfloor a$ proving that $n = 3$ is the unique free bandwidth upgrade inside Rudnick--Sarnak's support zone (while $n = 4$ collapses to $a \le \frac{1}{4}$, where under RH every smooth even density satisfies $\liminf \Tr(H(\psi)^4)/(N(2T)-N(T)) \ge M_2(\psi)^3 > 8$), together with exact zero-duality-gap Strassen primal--dual optimality of $\varphi_t$; and (b)~a zero-mollifier $m \ge k$ multiplicity-tail master theorem yielding, on the same quartic window under RH alone, $\liminf N_s(T)/N(T) \ge 0.685556$, $\limsup \frac{1}{N(T)}\sum_{m_\rho \ge 3} m_\rho \le 0.068967$ ($\limsup N_{\ge 3}(T)/N(T) \le 0.022989$, a $2.37\times$ tightening over optimal bandlimited $|\alpha|\le 1$ pair correlation and a $2.32\times$ tightening over Chirre--Gon{\c{c}}alves--de Laat's SDP pair-correlation bound), and $\limsup \frac{1}{N(T)}\sum_{m_\rho \ge 4} m_\rho \le 0.028187$ ($\limsup N_{\ge 4}(T)/N(T) \le 0.007047$). All $21$ algebraic, convexity, Schur--Horn, parity-cliff, Strassen-optimality, Gini-symmetry, and exact polynomial-integral theorems are formally verified in Lean~4 with zero \texttt{sorry}, zero custom axioms, and independent checking by the Rust kernel \texttt{nanoda\_bin}.
+\end{abstract}
+
+\maketitle
+
+\section{Introduction}
+
+Let $N(T)$ denote the number of nontrivial zeros $\rho = \beta + i\gamma$ of the Riemann zeta function $\zeta(s)$ with $0 < \gamma \le T$, counted with multiplicity; let $N_s(T)$ denote the number of simple zeros ($m_\rho = 1$), $N_d(T)$ the number of distinct zeros, and $N_{\ge k}(T)$ the number of distinct zeros of multiplicity $m_\rho \ge k$ in the same range. It is widely conjectured that every nontrivial zero is simple, i.e., $N_s(T) = N_d(T) = N(T)$ and $N_{\ge 2}(T) = 0$.
+
+Assuming the Riemann Hypothesis (RH), Montgomery~\cite{Montgomery1973} introduced the pair-correlation method and proved $\liminf_{T\to\infty} N_s(T)/N(T) \ge \frac{2}{3}$, later refined by Cheer and Goldston~\cite{CheerGoldston1993} to $0.6727$ and via semidefinite programming by Chirre, Gon{\c{c}}alves, and de Laat~\cite{ChirreGoncalvesDeLaat2020} to $0.6792$ for simple zeros and $0.8477$ for distinct zeros. Via mollified discrete moments of $\zeta'(\rho)$, Conrey, Ghosh, and Gonek~\cite{ConreyGhoshGonek1998} proved $N_s(T)/N(T) \ge \frac{19}{27} \approx 0.7037$ under RH and the Generalized Lindel{\"o}f Hypothesis, and Bui and Heath-Brown~\cite{BuiHeathBrown2013} removed the Lindel{\"o}f assumption to obtain $\frac{19}{27}$ under RH alone. Unconditionally, Conrey~\cite{Conrey1989} showed that more than $\frac{2}{5}$ of the zeros are simple and on the critical line, and recent breakthroughs have pushed unconditional proportions above $\frac{2}{3}$ for simple zeros and to $0.8390$ for distinct zeros~\cite{AlpogeFurman2026,Knausgard2026}.
+
+Two recent developments motivate the present note:
+\begin{enumerate}[label=(\arabic*),leftmargin=2em]
+  \item In~\cite[\S7.3]{AlpogeFurman2026}, Alp{\"o}ge and Furman sketched how the third trace of a positive-semidefinite zero matrix, available under RH from Hejhal's triple correlation~\cite{Hejhal1994} and Rudnick--Sarnak's $n$-level correlation~\cite{RudnickSarnak1996}, yields a cubic Schur--Horn certificate at the fixed parameter $t = \frac{1}{18}$. Paired with Bui and Heath-Brown's $p_1 = \frac{19}{27}$ and the cosine window $\cos(\frac{8}{5}s)\1_{|s|\le 1/2}$, this gave $\liminf_{T\to\infty} N_d(T)/N(T) \ge 0.85082\ldots$ under RH.
+  \item In~\cite{Xu2026}, Yuanda Xu combined mollified moments with Montgomery's local multiplicity test and higher-order mixed moments to establish, assuming RH,
+  \begin{equation}\label{eq:xu-bounds}
+    \liminf_{T \to \infty} \frac{N_s(T)}{N(T)} \;\ge\; 0.7127406684
+    \qquad\text{and}\qquad
+    \liminf_{T \to \infty} \frac{N_d(T)}{N(T)} \;\ge\; 0.8536823046.
+  \end{equation}
+  As Xu notes in~\cite[\S7.3]{Xu2026}, his distinct-zero bound uses only his second-order certificate ($S \approx 0.7073646$) plus double-zero packing, rather than his higher-moment simple-zero certificate.
+\end{enumerate}
+
+In this note we generalize the fixed $t = \frac{1}{18}$ cubic Schur--Horn certificate to its full optimal one-parameter convex family $t \in [\frac{1}{18}, \frac{1}{6}]$, supply a complete and self-contained frame-free derivation of the second- and third-trace asymptotics from~\cite{Montgomery1973,Hejhal1994,RudnickSarnak1996}, introduce a single exact three-term rational quartic window requiring zero numerical quadrature, prove the sharpness of stopping at $n = 3$ and of the cubic minorant family, and deduce zero-mollifier multiplicity-tail bounds for all $k \ge 2$.
+
+\begin{theorem}[Distinct zeros under RH]\label{thm:main}
+Assume the Riemann Hypothesis. Then
+\[
+  \liminf_{T \to \infty} \frac{N_d(T)}{N(T)} \;\ge\; 0.85492571.
+\]
+\end{theorem}
+
+\begin{theorem}[Sharpness: parity-cliff bandwidth law and Strassen zero duality gap]\label{thm:sharpness}
+\leavevmode
+\begin{enumerate}[label=(\roman*),leftmargin=2em]
+  \item \emph{Exact $n$-cycle parity cliff.} For every integer $n \ge 2$ and real $a \ge 0$,
+  \[
+    \sup_{s_1, \dots, s_n \in [-a, a]} \sum_{j=1}^{n} |s_j - s_{j+1}| \;=\; 4\left\lfloor \frac{n}{2} \right\rfloor a
+    \qquad (s_{n+1} \coloneqq s_1).
+  \]
+  In particular, keeping the $n$-trace test function of $H(\psi)$ inside Rudnick--Sarnak's support zone $\sum_{j=1}^n |\xi_j| < 2$ requires $a \le \frac{1}{2\lfloor n/2 \rfloor}$: $n = 3$ is the unique free bandwidth upgrade from $n = 2$ ($a \le \frac{1}{2}$), whereas $n = 4$ collapses to $a \le \frac{1}{4}$. Assuming RH, every even smooth probability density $\psi \in C_c^\infty(-\frac{1}{2}, \frac{1}{2})$ supported in $[-\frac{1}{4}, \frac{1}{4}]$ obeys $M_2(\psi) > 2$ and
+  \[
+    \liminf_{T \to \infty} \frac{\Tr(H(\psi)^4)}{N(2T) - N(T)} \;\ge\; M_2(\psi)^3 \;>\; 8,
+  \]
+  far above the eigenvalue fourth moment $\approx 3.276$ (and multiplicity fourth moment $\approx 3.176$) of the cubic extremal.
+  \item \emph{Zero-duality-gap Strassen optimality.} For every $t \in [\frac{1}{18}, \frac{1}{6}]$ and arbitrary nonnegative weights $(\nu_1, \nu_2, \nu_3)$, the extended cubic Schur--Horn functional~\eqref{eq:master-bound} attains exact equality on the induced moments $(N, M_2, M_3)$ of the three-point multiplicity distribution $(\nu_1, \nu_2, \nu_3)$ majorized by the four-point eigenvalue spectrum $\{0, x_0(t), 2, 3\}$ with masses $\bigl(\nu_1(1 - x_0(t)^{-1}),\allowbreak\, \nu_1 x_0(t)^{-1},\allowbreak\, \nu_2,\allowbreak\, \nu_3\bigr)$. Moreover, for the quartic-window moments $(p_1, M_2(\psi), M_3(\psi))$ of Theorem~\ref{thm:main} at the stationary parameter $t^* \approx 0.05728019$, solving the moment system yields strictly positive weights $\nu_2^*, \nu_3^* > 0$ attaining zero duality gap ($0.8549257176\ldots$), so no convex minorant in $(M_1, M_2, M_3)$ can beat the optimal cubic bound for those moments.
+\end{enumerate}
+\end{theorem}
+
+\begin{theorem}[Zero-mollifier $m \ge k$ multiplicity tails under RH]\label{thm:tails}
+Assume the Riemann Hypothesis. For every integer $k \ge 2$, every $x_0 \in [1, k)$, and every even nonnegative $\psi \in L^\infty([-\frac{1}{2}, \frac{1}{2}])$ with $\int_{-1/2}^{1/2} \psi = 1$ (without invoking any mollifier input $p_1$),
+\begin{align}
+  \limsup_{T \to \infty} \frac{1}{N(T)} \sum_{\substack{0 < \gamma_\rho \le T \\ m_\rho \ge k}} m_\rho
+  &\;\le\; \frac{x_0^2 - 2 x_0 M_2(\psi) + M_3(\psi)}{(k - x_0)^2}, \label{eq:tail-master} \\
+  \limsup_{T \to \infty} \frac{N_{\ge k}(T)}{N(T)}
+  &\;\le\; \frac{1}{k}\cdot\frac{x_0^2 - 2 x_0 M_2(\psi) + M_3(\psi)}{(k - x_0)^2}. \label{eq:tail-sites}
+\end{align}
+Evaluating~\eqref{eq:tail-master}--\eqref{eq:tail-sites} on the single rational quartic window~\eqref{eq:quartic-window} yields simultaneously:
+\begin{enumerate}[label=(\roman*),leftmargin=2em]
+  \item Pure triple-correlation simple zeros ($k = 2$, $x_0 = \frac{51}{50}$, zero mollifiers):
+  \[
+    \liminf_{T \to \infty} \frac{N_s(T)}{N(T)} \;\ge\; 0.685556.
+  \]
+  \item Zeros of multiplicity $m \ge 3$ ($k = 3$, $x_0 = \frac{301}{250}$):
+  \[
+    \limsup_{T \to \infty} \frac{1}{N(T)} \sum_{m_\rho \ge 3} m_\rho \;\le\; 0.068967,
+    \qquad
+    \limsup_{T \to \infty} \frac{N_{\ge 3}(T)}{N(T)} \;\le\; 0.022989.
+  \]
+  \item Zeros of multiplicity $m \ge 4$ ($k = 4$, $x_0 = \frac{1251}{1000}$):
+  \[
+    \limsup_{T \to \infty} \frac{1}{N(T)} \sum_{m_\rho \ge 4} m_\rho \;\le\; 0.028187,
+    \qquad
+    \limsup_{T \to \infty} \frac{N_{\ge 4}(T)}{N(T)} \;\le\; 0.007047.
+  \]
+\end{enumerate}
+\end{theorem}
+
+\begin{remark}[Status of RH]\label{rem:rh}
+L.~Alp{\"o}ge has announced a proof of the Riemann Hypothesis~\cite{Alpoge2026}. Following the convention adopted in~\cite[\S1.2]{Xu2026}, we state Theorems~\ref{thm:main}, \ref{thm:sharpness}(i) (trace lower bound), and~\ref{thm:tails} explicitly assuming RH; nothing beyond RH is assumed, and any verified proof of RH renders these bounds unconditional.
+\end{remark}
+
+\begin{remark}[Transparent decomposition of the gain over~\cite{Xu2026}]\label{rem:gain-split}
+It is helpful to separate the two sources of improvement over Xu's distinct-zero bound $0.8536823046$ in~\cite[Theorem~2]{Xu2026}:
+\begin{itemize}[leftmargin=1.5em]
+  \item Substituting Xu's simple-zero lower bound $p_1 = 0.7127406684$~\cite[Theorem~1]{Xu2026} into Alp{\"o}ge and Furman's fixed $t = \frac{1}{18}$ certificate and normalized window $\propto \cos(\frac{8}{5}s)$ already raises the bound from $0.8536823046$ to $0.8548427345\ldots$ (a gain of $+0.00116042\ldots$).
+  \item Generalizing to the full one-parameter convex family $t \in [\frac{1}{18}, \frac{1}{6}]$ on the same $\cos(\frac{8}{5}s)$ window adds $+0.00008018\ldots$ (reaching $0.8549229245\ldots$); tuning the cosine frequency to $\cos(\frac{161}{100}s)$ reaches $0.8549230701\ldots$; and switching to the exact rational quartic window~\eqref{eq:quartic-window} at $t = \frac{1031}{18000}$ reaches $0.854925717465\ldots > 0.85492571$ (an additional $+0.00008298\ldots$, for a total gain of $+0.00124341\ldots$ over~\cite[Theorem~2]{Xu2026}).
+\end{itemize}
+\end{remark}
+
+\section{Extended Cubic Convex Minorant and Schur--Horn Inequality}
+
+For any parameter $t \in [\frac{1}{18}, \frac{1}{6}]$, define the coefficients
+\begin{equation}\label{eq:coeffs}
+  a_1(t) \coloneqq \frac{5}{6} - 6t,
+  \qquad
+  a_2(t) \coloneqq 5t - \frac{1}{6},
+  \qquad
+  x_0(t) \coloneqq \frac{a_2(t)}{2t} = \frac{5t - \frac{1}{6}}{2t},
+\end{equation}
+and
+\begin{equation}\label{eq:c1}
+  c_1(t) \coloneqq 1 - a_1(t) - \frac{a_2(t)^2}{4t} = \frac{7}{12} - \frac{t}{4} - \frac{1}{144t}.
+\end{equation}
+Observe that as $t$ increases from $\frac{1}{18}$ to $\frac{1}{6}$, the tangent point $x_0(t)$ moves monotonically across $[1, 2]$, with $a_2(t) \ge \frac{1}{9} > 0$, $c_1(t) > 0$, and $a_1(\frac{1}{18}) = \frac{1}{2}$, $a_2(\frac{1}{18}) = \frac{1}{9}$, $c_1(\frac{1}{18}) = \frac{4}{9}$ recovering the fixed certificate of~\cite[\S7.3]{AlpogeFurman2026}.
+
+Define the piecewise function $\varphi_t : [0, \infty) \to \R$ by
+\begin{equation}\label{eq:cubic-minorant}
+  \varphi_t(x) \coloneqq
+  \begin{cases}
+    -\dfrac{a_2(t)^2}{4t}\, x, & 0 \le x \le x_0(t), \\[1.2ex]
+    -a_2(t)\, x^2 + t\, x^3, & x > x_0(t).
+  \end{cases}
+\end{equation}
+Notice that the cubic $g_t(x) = -a_2(t)x^2 + t x^3$ satisfies $g_t(0) = 0$, $g_t(x_0) = -\frac{a_2^2}{4t} x_0$, and $g_t'(x_0) = -\frac{a_2^2}{4t}$, so $\varphi_t$ is the $C^1$ convex envelope of $g_t$ on $[0, \infty)$ formed by replacing the non-convex arc on $[0, x_0(t)]$ with the unique supporting ray from the origin tangent to $g_t$ at $x_0(t)$.
+
+\begin{proposition}[Pointwise domination and convexity of $\varphi_t$]\label{prop:minorant}
+For every $t \in [\frac{1}{18}, \frac{1}{6}]$:
+\begin{enumerate}[label=(\roman*),leftmargin=2em]
+  \item $\varphi_t(x) \le -a_2(t)x^2 + t x^3$ for all $x \ge 0$;
+  \item $\varphi_t$ is convex on $[0, \infty)$.
+\end{enumerate}
+\end{proposition}
+
+\begin{proof}
+For~(i), when $x > x_0(t)$ equality holds by definition. When $0 \le x \le x_0(t)$, direct algebra gives
+\[
+  \bigl(-a_2 x^2 + t x^3\bigr) - \left(-\frac{a_2^2}{4t} x\right)
+  \;=\; t x \bigl(x - x_0(t)\bigr)^2 \;\ge\; 0.
+\]
+For~(ii), write $m = -\frac{a_2^2}{4t}$. The identity above shows $m u \le \varphi_t(u)$ for all $u \ge 0$, so every point $z \in [0, x_0(t)]$ admits the global supporting line $u \mapsto m u$ to $\varphi_t$ on $[0, \infty)$. For $z > x_0(t)$, let $L_z(u) = g_t(z) + g_t'(z)(u - z)$. Then for every $w \ge x_0(t)$,
+\[
+  g_t(w) - L_z(w) \;=\; (w - z)^2\bigl(t(w + 2z) - a_2\bigr) \;\ge\; 0,
+\]
+since $t(w + 2z) - a_2 > 3 t x_0(t) - a_2 = \frac{1}{2} a_2 > 0$. Moreover,
+\[
+  g_t'(z) - m \;=\; \bigl(z - x_0(t)\bigr)\bigl(3t(z + x_0(t)) - 2a_2\bigr) \;>\; 0,
+\]
+because $3t(z + x_0) - 2a_2 > 6t x_0 - 2a_2 = a_2 > 0$. Consequently, for $0 \le u \le x_0(t)$,
+\[
+  L_z(u) \;=\; L_z(x_0) + g_t'(z)(u - x_0) \;\le\; g_t(x_0) + m(u - x_0) \;=\; m u \;=\; \varphi_t(u).
+\]
+Thus $\varphi_t$ admits a global affine minorant at every $z \ge 0$, hence is convex on $[0, \infty)$.
+\end{proof}
+
+\begin{proposition}[Discrete multiplicity certificate]\label{prop:discrete}
+For every $t \in [\frac{1}{18}, \frac{1}{6}]$ and every integer $m \ge 1$,
+\begin{equation}\label{eq:discrete-cert}
+  a_1(t)\, m - \varphi_t(m) + c_1(t)\,\1_{m=1} \;\le\; 1,
+\end{equation}
+with equality at $m = 1, 2, 3$.
+\end{proposition}
+
+\begin{proof}
+Since $t \in [\frac{1}{18}, \frac{1}{6}]$, we have $1 \le x_0(t) \le 2$. When $m = 1$, $1 \le x_0(t)$ gives $\varphi_t(1) = -\frac{a_2(t)^2}{4t}$, so the left-hand side of~\eqref{eq:discrete-cert} equals $a_1(t) + \frac{a_2(t)^2}{4t} + c_1(t) = 1$ identically.
+
+When $m \ge 2$, we have $m \ge x_0(t)$ (with both branches of $\varphi_t$ agreeing at $x = x_0(t)$), so $\varphi_t(m) = -a_2(t) m^2 + t m^3$ and $\1_{m=1} = 0$. Expanding the slack gives the exact factorization
+\begin{equation}\label{eq:magic-factor}
+  1 - \bigl(a_1(t) m - \varphi_t(m)\bigr)
+  \;=\; t m^3 - a_2(t) m^2 - a_1(t) m + 1
+  \;=\; (m - 2)(m - 3)\!\left(t m + \frac{1}{6}\right).
+\end{equation}
+For every integer $m \ge 2$, both $(m - 2)(m - 3) \ge 0$ (vanishing at $m = 2, 3$) and $t m + \frac{1}{6} > 0$, proving~\eqref{eq:discrete-cert}.
+\end{proof}
+
+\begin{proposition}[Finite-dimensional Schur--Horn distinct-zero bound]\label{prop:schur-horn}
+Let $S$ be a finite index set, let $(m_i)_{i \in S}$ be positive integers, and let $H \in \C^{S \times S}$ be a Hermitian positive-semidefinite matrix with diagonal entries $H_{ii} = m_i$ for all $i \in S$. Then for every $t \in [\frac{1}{18}, \frac{1}{6}]$,
+\begin{equation}\label{eq:schur-horn-bound}
+  |S| \;\ge\; a_1(t)\sum_{i \in S} m_i + a_2(t)\Tr(H^2) - t\Tr(H^3) + c_1(t)\,\#\{i \in S : m_i = 1\}.
+\end{equation}
+\end{proposition}
+
+\begin{proof}
+By the spectral theorem for finite Hermitian matrices, write $H = U \Lambda U^*$ where $U = (U_{ij})$ is unitary and $\Lambda = \diag(\lambda_j)_{j \in S}$ has eigenvalues $\lambda_j \ge 0$ (since $H \succeq 0$). The matrix $P_{ij} \coloneqq |U_{ij}|^2$ is doubly stochastic ($P_{ij} \ge 0$, $\sum_j P_{ij} = \sum_i P_{ij} = 1$) and satisfies $m_i = H_{ii} = \sum_{j \in S} P_{ij} \lambda_j$ for all $i \in S$.
+
+Applying Jensen's inequality to the convex function $\varphi_t$ on $[0, \infty)$ (Proposition~\ref{prop:minorant}(ii)), summing over $i \in S$, using $\sum_i P_{ij} = 1$, and invoking Proposition~\ref{prop:minorant}(i) yields
+\begin{align*}
+  \sum_{i \in S} \varphi_t(m_i)
+  &\;\le\; \sum_{i \in S} \sum_{j \in S} P_{ij}\,\varphi_t(\lambda_j)
+  \;=\; \sum_{j \in S} \varphi_t(\lambda_j) \\
+  &\;\le\; \sum_{j \in S} \bigl(-a_2(t)\lambda_j^2 + t \lambda_j^3\bigr)
+  \;=\; -a_2(t)\Tr(H^2) + t\Tr(H^3).
+\end{align*}
+Summing~\eqref{eq:discrete-cert} over $i \in S$ gives
+\[
+  |S| \;\ge\; a_1(t)\sum_{i \in S} m_i - \sum_{i \in S} \varphi_t(m_i) + c_1(t)\,\#\{i \in S : m_i = 1\},
+\]
+and substituting the trace upper bound for $\sum_{i \in S} \varphi_t(m_i)$ proves~\eqref{eq:schur-horn-bound}.
+\end{proof}
+
+\section{Frame-Free Trace Asymptotics and the Gini Three-Point Identity}
+
+For any even nonnegative function $\psi \in L^\infty([-\frac{1}{2}, \frac{1}{2}])$ normalized by $\int_{-1/2}^{1/2} \psi(s)\,ds = 1$, define its self-overlap and pairwise-distance functionals by
+\begin{align}
+  I_2(\psi) &\coloneqq \int_{-1/2}^{1/2} \psi(s)^2\,ds,
+  &
+  J_2(\psi) &\coloneqq \iint_{[-1/2,1/2]^2} |u - v|\,\psi(u)\psi(v)\,du\,dv, \label{eq:I2J2} \\
+  I_3(\psi) &\coloneqq \int_{-1/2}^{1/2} \psi(s)^3\,ds,
+  &
+  J_3(\psi) &\coloneqq \iint_{[-1/2,1/2]^2} |u - v|\,\psi(u)\psi(v)^2\,du\,dv, \label{eq:I3J3}
+\end{align}
+and put
+\begin{equation}\label{eq:M2M3}
+  M_2(\psi) \coloneqq I_2(\psi) + J_2(\psi),
+  \qquad
+  M_3(\psi) \coloneqq I_3(\psi) + 3 J_3(\psi).
+\end{equation}
+Because $\psi$ is even, splitting the integration domain $[-1/2, 1/2]^2$ into quadrants and using $|u - v| + |u + v| = 2\max(u, v)$ for $u, v \ge 0$ gives the one-dimensional nested representations
+\begin{align}
+  J_2(\psi) &= 4 \int_0^{1/2} \psi(u) \left( u \int_0^u \psi(v)\,dv + \int_u^{1/2} v\,\psi(v)\,dv \right) du, \label{eq:J2-1d} \\
+  J_3(\psi) &= 4 \int_0^{1/2} \psi(u) \left( u \int_0^u \psi(v)^2\,dv + \int_u^{1/2} v\,\psi(v)^2\,dv \right) du. \label{eq:J3-1d}
+\end{align}
+
+The exact collapse of the three-point GUE determinantal integral to $M_3(\psi)$ rests on the following elementary identity, which we prove in five lines.
+
+\begin{lemma}[Gini three-point cancellation identity]\label{lem:gini}
+Let $\psi \in L^1([-\frac{1}{2}, \frac{1}{2}])$ be an even nonnegative probability density ($\int_{-1/2}^{1/2} \psi = 1$), and define its survival function $F(r) \coloneqq \int_{r - 1/2}^{1/2} \psi(s)\,ds$ for $r \in [0, 1]$. Then
+\begin{equation}\label{eq:gini}
+  4 \int_0^1 F(r)^3\,dr + 3 J_2(\psi) \;=\; 2.
+\end{equation}
+\end{lemma}
+
+\begin{proof}
+Since $\psi$ is even and integrates to $1$ on $[-\frac{1}{2}, \frac{1}{2}]$, substituting $s \mapsto -s$ gives
+\[
+  F(1 - r) \;=\; \int_{1/2 - r}^{1/2} \psi(s)\,ds \;=\; \int_{-1/2}^{r - 1/2} \psi(s)\,ds \;=\; 1 - F(r)
+  \qquad (r \in [0, 1]).
+\]
+Using the change of variables $r \mapsto 1 - r$ and the algebraic identity $x^3 + (1 - x)^3 = 1 - 3x(1 - x)$,
+\begin{align}
+  4 \int_0^1 F(r)^3\,dr
+  &= 2 \int_0^1 \bigl(F(r)^3 + F(1 - r)^3\bigr)\,dr \nonumber \\
+  &= 2 \int_0^1 \bigl(1 - 3 F(r)(1 - F(r))\bigr)\,dr
+  \;=\; 2 - 6 \int_0^1 F(r)\bigl(1 - F(r)\bigr)\,dr. \label{eq:gini-sym}
+\end{align}
+On the other hand, substituting $t = r - \frac{1}{2} \in [-\frac{1}{2}, \frac{1}{2}]$ and applying Tonelli's theorem to the nonnegative integrand $\1_{v < t \le u}\,\psi(u)\psi(v)$,
+\begin{align*}
+  \int_0^1 F(r)\bigl(1 - F(r)\bigr)\,dr
+  &\;=\; \int_{-1/2}^{1/2} \iint_{[-1/2,1/2]^2} \1_{v < t \le u}\,\psi(u)\psi(v)\,du\,dv\,dt \\
+  &\;=\; \iint_{u > v} (u - v)\,\psi(u)\psi(v)\,du\,dv
+  \;=\; \frac{1}{2} J_2(\psi).
+\end{align*}
+Substituting this into~\eqref{eq:gini-sym} yields $4\int_0^1 F(r)^3\,dr = 2 - 3 J_2(\psi)$, which is~\eqref{eq:gini}.
+\end{proof}
+
+We now construct the Bochner positive-semidefinite zero matrix directly on dyadic intervals $(T, 2T]$ without introducing any Gabor frame approximation.
+
+\begin{proposition}[Second- and third-trace asymptotics under RH]\label{prop:trace-asymp}
+Assume RH. Let $\psi \in C_c^\infty(-\frac{1}{2}, \frac{1}{2})$ be even, nonnegative, and satisfy $\int_{-1/2}^{1/2} \psi(s)\,ds = 1$, and set
+\[
+  K(x) \;\coloneqq\; \int_{-1/2}^{1/2} \psi(s)\,e^{2\pi i s x}\,ds.
+\]
+For $T > 2\pi$, put $L \coloneqq \log\frac{T}{2\pi}$, let $S(T, 2T)$ denote the finite set of distinct nontrivial zeros $\rho = \frac{1}{2} + i\gamma$ with $T < \gamma \le 2T$ and multiplicities $m_\rho \ge 1$, and define the $S(T, 2T) \times S(T, 2T)$ matrix
+\begin{equation}\label{eq:H-matrix}
+  H_{\rho, \rho'} \;\coloneqq\; \sqrt{m_\rho m_{\rho'}}\, K\!\left(\frac{L}{2\pi}(\gamma_\rho - \gamma_{\rho'})\right).
+\end{equation}
+Then $H$ is real symmetric, positive semidefinite, satisfies $H_{\rho, \rho} = m_\rho$ for every $\rho \in S(T, 2T)$, and obeys
+\begin{equation}\label{eq:trace-limits}
+  \lim_{T \to \infty} \frac{\Tr(H^2)}{N(2T) - N(T)} \;=\; M_2(\psi),
+  \qquad
+  \lim_{T \to \infty} \frac{\Tr(H^3)}{N(2T) - N(T)} \;=\; M_3(\psi).
+\end{equation}
+\end{proposition}
+
+\begin{proof}
+Since $\psi$ is real and even, $K$ is real, even, Schwartz, and $K(0) = \int \psi = 1$; hence $H$ is real symmetric with diagonal entries $H_{\rho, \rho} = m_\rho$. For every $v \in \C^{S(T, 2T)}$,
+\begin{align*}
+  v^* H v
+  &\;=\; \sum_{\rho, \rho' \in S(T, 2T)} \overline{v_\rho}\, v_{\rho'} \sqrt{m_\rho m_{\rho'}} \int_{-1/2}^{1/2} \psi(s)\,e^{i s L (\gamma_\rho - \gamma_{\rho'})}\,ds \\
+  &\;=\; \int_{-1/2}^{1/2} \psi(s) \left| \sum_{\rho \in S(T, 2T)} v_\rho \sqrt{m_\rho}\, e^{-i s L \gamma_\rho} \right|^2 ds \;\ge\; 0,
+\end{align*}
+so $H \succeq 0$.
+
+Let $\gamma_1, \dots, \gamma_M$ list the ordinates of the zeros in $(T, 2T]$ \emph{counted with multiplicity}, where $M \coloneqq N(2T) - N(T) = \sum_{\rho \in S(T, 2T)} m_\rho$, and let $\widetilde{H}_{j_1, j_2} \coloneqq K(\frac{L}{2\pi}(\gamma_{j_1} - \gamma_{j_2}))$ be the corresponding $M \times M$ matrix. Define the $M \times |S(T, 2T)|$ block-isometry $A$ whose $\rho$-column has entry $m_\rho^{-1/2}$ on the $m_\rho$ rows belonging to $\rho$ and $0$ elsewhere. Then $A^T A = I_{|S(T, 2T)|}$ and $\widetilde{H} = A H A^T$, whence for every integer $k \ge 1$,
+\[
+  \Tr(H^k) \;=\; \Tr\bigl((A H A^T)^k\bigr) \;=\; \Tr(\widetilde{H}^k)
+  \;=\; \sum_{1 \le j_1, \dots, j_k \le M} \prod_{r=1}^k K\!\left(\frac{L}{2\pi}(\gamma_{j_r} - \gamma_{j_{r+1}})\right)
+\]
+with $j_{k+1} \coloneqq j_1$.
+
+Write $S(x) \coloneqq \frac{\sin(\pi x)}{\pi x}$, whose Fourier transform is $\widehat{S} = \1_{[-1/2, 1/2]}$, and denote $\Delta_{ab} \coloneqq \frac{L}{2\pi}(\gamma_a - \gamma_b)$. Note that Hejhal's triple-correlation theorem~\cite{Hejhal1994} is stated directly on the dyadic interval $T < \gamma \le 2T$ with the uniform scaling $\Delta_{ab} = \frac{L}{2\pi}(\gamma_a - \gamma_b)$, and Rudnick--Sarnak's $n$-level correlation theorem~\cite[Theorem~1.1]{RudnickSarnak1996} yields the same dyadic limit: on $(T, 2T]$ the unfolded spacing $\tilde{\gamma}_a - \tilde{\gamma}_b$ agrees with $\Delta_{ab}(1 + O(L^{-1}))$, and sandwiching $\1_{(1, 2]}$ between smooth dyadic weights $w_- \le \1_{(1, 2]} \le w_+$ with $\int (w_+ - w_-) < \eta$ (or subtracting $(0, T]$ from $(0, 2T]$ and bounding the straddling boundary terms at $T$ and $2T$ via $N(t+1) - N(t) \ll \log(|t|+2)$ and Schwartz decay of $K$) changes the normalized pair and triple sums by $O(\eta) + o(1)$, whence letting $\eta \to 0^+$ gives the sharp-block asymptotics below.
+
+Since $\supp(\psi) \subset [-\frac{1}{2} + \delta, \frac{1}{2} - \delta]$ for some $\delta > 0$:
+\begin{itemize}[leftmargin=1.5em]
+  \item \emph{Second trace.} Split $\Tr(H^2) = \sum_{j_1 = j_2} K(0)^2 + \sum_{j_1 \neq j_2} K(\Delta_{j_1 j_2})^2$. The test function $F_2(x) \coloneqq K(x)^2$ is Schwartz with $\widehat{F}_2 = \psi * \psi$ supported in $[-1 + 2\delta, 1 - 2\delta] \subset (-1, 1)$. By Montgomery's pair-correlation theorem~\cite{Montgomery1973} (and its dyadic form~\cite{Hejhal1994,RudnickSarnak1996}), under RH,
+  \[
+    \frac{\Tr(H^2)}{M} \;\xrightarrow{T\to\infty}\; K(0)^2 + \int_{\R} K(x)^2\bigl(1 - S(x)^2\bigr)\,dx.
+  \]
+  By Plancherel's theorem and $\widehat{S^2}(s) = (1 - |s|)_+$,
+  \[
+    \int_{\R} K(x)^2\bigl(1 - S(x)^2\bigr)\,dx
+    \;=\; \int_{-1/2}^{1/2} \psi(s)^2\,ds - \int_{-1}^{1} (\psi * \psi)(s)(1 - |s|)\,ds
+    \;=\; I_2(\psi) - 1 + J_2(\psi),
+  \]
+  where we used $\int_{-1}^1 (\psi * \psi)(s)\,ds = (\int \psi)^2 = 1$ and $\int_{-1}^1 (\psi * \psi)(s)|s|\,ds = J_2(\psi)$ (by evenness of $\psi$). Adding $K(0)^2 = 1$ gives $\lim_{T\to\infty} \Tr(H^2)/M = I_2(\psi) + J_2(\psi) = M_2(\psi)$.
+
+  \item \emph{Third trace.} Partition the index triples $(j_1, j_2, j_3) \in \{1, \dots, M\}^3$ into the five set partitions of $\{1, 2, 3\}$: one coincidence $j_1 = j_2 = j_3$ contributing $M K(0)^3 = M$; three two-block coincidences ($j_1 = j_2 \neq j_3$, etc.) each contributing $\sum_{a \neq b} K(\Delta_{ab})^2 \sim M(I_2(\psi) + J_2(\psi) - 1)$; and the distinct-index triple sum $\sum^*_{j_1, j_2, j_3} K(\Delta_{j_1 j_2}) K(\Delta_{j_2 j_3}) K(\Delta_{j_3 j_1})$.
+
+  For the distinct-index sum, the translation-invariant Schwartz test function
+  \[
+    f(x_1, x_2, x_3) \coloneqq K(x_1 - x_2) K(x_2 - x_3) K(x_3 - x_1)
+  \]
+  admits the Fourier representation
+  \begin{multline*}
+    f(x_1, x_2, x_3)
+    = \iiint_{[-1/2,1/2]^3} \psi(s_1)\psi(s_2)\psi(s_3) \\
+      \times e^{2\pi i ((s_1 - s_3)x_1 + (s_2 - s_1)x_2 + (s_3 - s_2)x_3)}\,ds_1\,ds_2\,ds_3.
+  \end{multline*}
+  On the hyperplane $\xi_1 + \xi_2 + \xi_3 = 0$, the frequencies $\xi_1 = s_1 - s_3$, $\xi_2 = s_2 - s_1$, $\xi_3 = s_3 - s_2$ satisfy
+  \[
+    |\xi_1| + |\xi_2| + |\xi_3| \;=\; 2\bigl(\max(s_1, s_2, s_3) - \min(s_1, s_2, s_3)\bigr) \;\le\; 2(1 - 2\delta) \;<\; 2.
+  \]
+  Thus the support hypothesis $\sum_{j=1}^3 |\xi_j| < 2$ of Hejhal~\cite{Hejhal1994} and Rudnick--Sarnak~\cite[Theorem~1.1]{RudnickSarnak1996} holds strictly, so under RH the distinct-index triple sum divided by $M$ converges to
+  \[
+    \iint_{\R^2} K(u) K(v) K(u + v)\, R_3(0, u, -v)\,du\,dv,
+  \]
+  where $R_3(x_1, x_2, x_3) = \det[S(x_a - x_b)]_{a,b=1}^3 = 1 - S(u)^2 - S(v)^2 - S(u+v)^2 + 2 S(u) S(v) S(u+v)$ (with $u = x_2 - x_1$, $v = x_1 - x_3$). Evaluating each piece by Plancherel's theorem:
+  \begin{enumerate}[label=(\alph*),leftmargin=1.8em]
+    \item $\iint K(u)K(v)K(u+v)\,du\,dv = \int_{-1/2}^{1/2} \psi(s)^3\,ds = I_3(\psi)$.
+    \item Since $\int_{\R} K(v)K(u+v)\,dv = \int_{-1/2}^{1/2} \psi(s)^2 e^{2\pi i s u}\,ds$, each of the three $-S^2$ terms equals
+    \[
+      -\int_{\R} K(u)\,\widehat{\psi^2}(u)\,S(u)^2\,du
+      \;=\; -\int_{-1}^{1} (\psi * \psi^2)(s)(1 - |s|)\,ds
+      \;=\; -I_2(\psi) + J_3(\psi),
+    \]
+    using $\int_{-1}^1 (\psi * \psi^2)(s)\,ds = (\int \psi)(\int \psi^2) = I_2(\psi)$ and evenness of $\psi$. Together the three terms give $-3 I_2(\psi) + 3 J_3(\psi)$.
+    \item Since $\widehat{K S} = \psi * \1_{[-1/2, 1/2]}$, we have $(\psi * \1_{[-1/2, 1/2]})(r) = F(|r|)\1_{|r| \le 1}$, where $F(r) = \int_{r-1/2}^{1/2} \psi(s)\,ds$. Hence the cubic determinant term equals
+    \[
+      2 \iint_{\R^2} (KS)(u)(KS)(v)(KS)(u+v)\,du\,dv
+      \;=\; 2 \int_{-1}^{1} F(|r|)^3\,dr
+      \;=\; 4 \int_0^1 F(r)^3\,dr.
+    \]
+  \end{enumerate}
+  Summing all five partitions and applying Lemma~\ref{lem:gini} ($4\int_0^1 F(r)^3\,dr + 3 J_2(\psi) - 2 = 0$),
+  \begin{align*}
+    \lim_{T\to\infty} \frac{\Tr(H^3)}{M}
+    &= 1 + 3\bigl(I_2(\psi) + J_2(\psi) - 1\bigr) + I_3(\psi) \\
+    &\qquad + \bigl(-3 I_2(\psi) + 3 J_3(\psi)\bigr) + 4 \int_0^1 F(r)^3\,dr \\
+    &= I_3(\psi) + 3 J_3(\psi) + \left(4 \int_0^1 F(r)^3\,dr + 3 J_2(\psi) - 2\right)
+    \;=\; M_3(\psi). \qedhere
+  \end{align*}
+\end{itemize}
+\end{proof}
+
+\begin{corollary}[Extension to bounded even windows on ${[-\frac{1}{2}, \frac{1}{2}]}$]\label{cor:dyadic-window}
+Assume RH, and suppose $\liminf_{T\to\infty} \frac{N_s(2T) - N_s(T)}{N(2T) - N(T)} \ge p_1$. Then for every $t \in [\frac{1}{18}, \frac{1}{6}]$ and every even nonnegative $\psi \in L^\infty([-\frac{1}{2}, \frac{1}{2}])$ with $\int_{-1/2}^{1/2} \psi = 1$,
+\begin{equation}\label{eq:master-bound}
+  \liminf_{T \to \infty} \frac{N_d(T)}{N(T)} \;\ge\; a_1(t) + a_2(t) M_2(\psi) - t M_3(\psi) + c_1(t) p_1.
+\end{equation}
+\end{corollary}
+
+\begin{proof}
+For $0 < \varepsilon < \frac{1}{2}$, shrink $\psi$ to $\tilde{\psi}_\varepsilon(s) \coloneqq (1 - \varepsilon)^{-1}\psi(\frac{s}{1-\varepsilon})\1_{|s| \le (1-\varepsilon)/2}$ and convolve with a standard even nonnegative $C_c^\infty$ mollifier $\eta_{\varepsilon/4}$ supported in $[-\frac{\varepsilon}{4}, \frac{\varepsilon}{4}]$ with $\int_{\R} \eta_{\varepsilon/4} = 1$. Then $\psi_\varepsilon \coloneqq \tilde{\psi}_\varepsilon * \eta_{\varepsilon/4} \in C_c^\infty(-\frac{1}{2}, \frac{1}{2})$ is even, nonnegative, integrates to $1$, satisfies $\|\psi_\varepsilon\|_\infty \le \|\psi\|_\infty / (1 - \varepsilon)$, and converges to $\psi$ in $L^3([-\frac{1}{2}, \frac{1}{2}])$ as $\varepsilon \to 0^+$. Hence $M_2(\psi_\varepsilon) \to M_2(\psi)$ and $M_3(\psi_\varepsilon) \to M_3(\psi)$ as $\varepsilon \to 0^+$.
+
+Applying Proposition~\ref{prop:schur-horn} to the matrix $H$ of Proposition~\ref{prop:trace-asymp} for $\psi_\varepsilon$, dividing by $N(2T) - N(T)$, and taking $\liminf_{T\to\infty}$ (noting $c_1(t) > 0$) yields
+\[
+  \liminf_{T \to \infty} \frac{N_d(2T) - N_d(T)}{N(2T) - N(T)}
+  \;\ge\; a_1(t) + a_2(t) M_2(\psi_\varepsilon) - t M_3(\psi_\varepsilon) + c_1(t) p_1.
+\]
+Letting $\varepsilon \to 0^+$ replaces $\psi_\varepsilon$ by $\psi$. Denoting the right-hand side of~\eqref{eq:master-bound} by $\kappa$ (the claim being trivial if $\kappa \le 0$), fix any $\eta \in (0, \kappa)$ and $M \in \N$. Summing $N_d(T/2^{j-1}) - N_d(T/2^j) \ge (\kappa - \eta)(N(T/2^{j-1}) - N(T/2^j))$ over $1 \le j \le M$ for all sufficiently large $T$ and using $N(T/2^M) = 2^{-M} N(T)(1 + o(1))$ (as in~\cite[Lemma~2.1]{Xu2026}) gives $\liminf_{T\to\infty} N_d(T)/N(T) \ge (\kappa - \eta)(1 - 2^{-M})$. Letting $M \to \infty$ and $\eta \to 0^+$ completes the proof.
+\end{proof}
+
+\section{Exact Rational Quartic Window and Proof of Theorem~\ref{thm:main}}
+
+To eliminate all transcendental integrals and numerical quadrature from the final certificates, we introduce the three-term even rational quartic polynomial on $[-\frac{1}{2}, \frac{1}{2}]$:
+\begin{equation}\label{eq:quartic-window}
+  \psi(s) \;\coloneqq\; \frac{12}{1069}\bigl(100 - 149 s^2 + 120 s^4\bigr).
+\end{equation}
+
+\begin{proposition}[Exact admissibility and rational moments of $\psi$]\label{prop:quartic-moments}
+The polynomial $\psi$ in~\eqref{eq:quartic-window} is even, satisfies $\psi(s) \ge \frac{843}{1069} > 0$ for all $s \in [-\frac{1}{2}, \frac{1}{2}]$, obeys $\int_{-1/2}^{1/2} \psi(s)\,ds = 1$, and has exact rational moments
+\begin{align}
+  M_2(\psi) &= \frac{40423863}{39996635} + \frac{3990275}{12570371}
+            \;=\; \frac{584322118}{439962985} \;\approx\; 1.3281165414, \label{eq:M2-exact} \\
+  M_3(\psi) &= \frac{1261366809561}{1222833120509} + 3 \cdot \frac{1914625431014}{6114165602545}
+            \;=\; \frac{12050710340847}{6114165602545} \;\approx\; 1.9709492880. \label{eq:M3-exact}
+\end{align}
+\end{proposition}
+
+\begin{proof}
+For $|s| \le \frac{1}{2}$, put $u = s^2 \in [0, \frac{1}{4}]$. Then
+\[
+  \bigl(100 - 149 u + 120 u^2\bigr) - \frac{281}{4}
+  \;=\; \left(\frac{1}{4} - u\right)(119 - 120 u) \;\ge\; 0,
+\]
+so $\psi(s) \ge \frac{12}{1069} \cdot \frac{281}{4} = \frac{843}{1069} > 0$. Direct polynomial integration gives
+\[
+  \int_{-1/2}^{1/2} \psi(s)\,ds
+  \;=\; \frac{12}{1069}\left(100 - \frac{149}{12} + \frac{120}{80}\right)
+  \;=\; \frac{12}{1069} \cdot \frac{1069}{12} \;=\; 1.
+\]
+The moments $I_2(\psi)$, $J_2(\psi)$, $I_3(\psi)$, and $J_3(\psi)$ in~\eqref{eq:I2J2}--\eqref{eq:J3-1d} are exact integrals of polynomials of degrees at most $14$ on $[0, \frac{1}{2}]$. Evaluating them symbolically via their explicit polynomial antiderivatives (and independently certifying every antiderivative and endpoint evaluation inside the Lean~4 kernel; see Section~\ref{sec:lean}) gives $I_2(\psi) = \frac{40423863}{39996635}$, $J_2(\psi) = \frac{3990275}{12570371}$, $I_3(\psi) = \frac{1261366809561}{1222833120509}$, and $J_3(\psi) = \frac{1914625431014}{6114165602545}$, yielding~\eqref{eq:M2-exact} and~\eqref{eq:M3-exact}.
+\end{proof}
+
+\begin{proof}[Proof of Theorem~\ref{thm:main}]
+Assume RH. By Xu's proof of~\cite[Theorem~1]{Xu2026} (see~\cite[\S6.6 and Proof of Lemma~2.1]{Xu2026}), every smooth weight $W = w^2$ ($w \in C_c^\infty(1, 2)$) satisfies $\liminf_{T\to\infty} \mathbb{E}_W[\1_s] \ge 0.7127406684$. Choosing $W \le \1_{[1,2]}$ with $\int_1^2 (1 - W) < \delta$ and letting $\delta \to 0^+$ yields the dyadic bound
+\[
+  \liminf_{T \to \infty} \frac{N_s(2T) - N_s(T)}{N(2T) - N(T)} \;\ge\; p_1 \coloneqq \frac{7127406684}{10^{10}}.
+\]
+Choose the rational parameter $t \coloneqq \frac{1031}{18000} \in [\frac{1}{18}, \frac{1}{6}]$, for which
+\[
+  a_1(t) = \frac{1469}{3000},
+  \qquad
+  a_2(t) = \frac{431}{3600},
+  \qquad
+  c_1(t) = \frac{33239039}{74232000}.
+\]
+Applying Corollary~\ref{cor:dyadic-window} with the exact quartic window $\psi$ from Proposition~\ref{prop:quartic-moments} and performing exact rational arithmetic gives
+\begin{align*}
+  \liminf_{T \to \infty} \frac{N_d(T)}{N(T)}
+  &\;\ge\; \frac{1469}{3000} + \frac{431}{3600} \cdot \frac{584322118}{439962985} \\
+  &\qquad - \frac{1031}{18000} \cdot \frac{12050710340847}{6114165602545}
+          + \frac{33239039}{74232000} \cdot \frac{7127406684}{10^{10}} \\
+  &\;=\; 0.854925717465\ldots \;>\; 0.85492571. \qedhere
+\end{align*}
+\end{proof}
+
+\begin{remark}[Optimal parameter formula and variational saturation]\label{rem:optimality}
+For fixed $(p_1, M_2, M_3)$, substituting~\eqref{eq:coeffs}--\eqref{eq:c1} into~\eqref{eq:master-bound} gives a strictly concave function of $t > 0$:
+\[
+  a_1(t) + a_2(t) M_2 - t M_3 + c_1(t) p_1
+  \;=\; \left(\frac{5}{6} - \frac{M_2}{6} + \frac{7}{12} p_1\right) - B\, t - \frac{p_1}{144\, t},
+\]
+where $B \coloneqq 6 - 5 M_2 + M_3 + \frac{1}{4} p_1$. Whenever $B > 0$ (e.g., $B \approx 1.508552$ for~\eqref{eq:quartic-window}), its unique unconstrained maximum is attained at
+\[
+  t^* \;=\; \frac{1}{12}\sqrt{\frac{p_1}{B}}.
+\]
+For the quartic window~\eqref{eq:quartic-window}, $t^* \approx 0.05728019$, lying within $2.41 \times 10^{-6}$ of $t = \frac{1031}{18000} \approx 0.05727778$. Moreover, numerical optimization over even nonnegative polynomials up to degree $12$ on $[-\frac{1}{2}, \frac{1}{2}]$ yields a variational ceiling of approximately $0.8549257193$, so the three-term rational quartic~\eqref{eq:quartic-window} already saturates the smooth-window variational limit of the cubic Schur--Horn method to eight decimal places. Table~\ref{tab:comparison} summarizes the progression of conditional distinct-zero bounds under RH.
+\end{remark}
+
+\begin{table}[ht]
+\centering
+\small
+\caption{Progression of conditional lower bounds on $\liminf_{T\to\infty} N_d(T)/N(T)$ under RH (cosine windows $L^1$-normalized on $[-\frac{1}{2}, \frac{1}{2}]$).}\label{tab:comparison}
+\smallskip
+\begin{tabular}{@{} >{\raggedright\arraybackslash}p{5.2cm} >{\raggedright\arraybackslash}p{4.3cm} l l @{}}
+\toprule
+Method / Certificate & Window $\psi(s)$ on $[-\frac{1}{2}, \frac{1}{2}]$ & Parameter $t$ & Bound \\
+\midrule
+Chirre--Gon{\c{c}}alves--de Laat~\cite[Cor.~3]{ChirreGoncalvesDeLaat2020} & SDP pair corr.\ + BHB $\frac{19}{27}$ & --- & $0.8477$ \\
+Alp{\"o}ge--Furman~\cite[\S7.3]{AlpogeFurman2026} & $\propto \cos(\frac{8}{5}s)$ + BHB $\frac{19}{27}$ & $\frac{1}{18}$ (fixed) & $0.850826\ldots$ \\
+Xu~\cite[Thm.~2]{Xu2026} & 2nd-order + double-zero pack. & --- & $0.8536823046$ \\
+\midrule
+AF fixed $t$ + Xu $p_1$~\cite[Thm.~1]{Xu2026} & $\propto \cos(\frac{8}{5}s)$ & $\frac{1}{18}$ (fixed) & $0.8548427345\ldots$ \\
+Extended family + AF window & $\propto \cos(\frac{8}{5}s)$ & $t^* \approx 0.057274$ & $0.8549229245\ldots$ \\
+Extended family + tuned cosine & $\propto \cos(\frac{161}{100}s)$ & $\frac{103}{1800}$ & $0.8549230701\ldots$ \\
+\textbf{Theorem~\ref{thm:main} (exact quartic)} & $\frac{12}{1069}(100 - 149 s^2 + 120 s^4)$ & $\frac{1031}{18000}$ & {\boldmath$0.8549257174\ldots$} \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\section{Sharpness and Optimality: Parity Cliff and Strassen Zero Duality Gap}
+
+Two natural questions arise immediately from Theorem~\ref{thm:main}: (1)~why does the method stop at the third trace $\Tr(H^3)$ rather than adding $\Tr(H^4)$ via Rudnick--Sarnak's four-level correlation; and (2)~could a more intricate convex minorant of the eigenvalues improve upon the one-parameter cubic family $\varphi_t$ for the same $(p_1, M_2, M_3)$? Both questions admit exact structural answers.
+
+\begin{proposition}[Exact $n$-cycle parity-cliff bandwidth law]\label{prop:parity-cliff}
+For every integer $n \ge 2$ and every real $a \ge 0$,
+\begin{equation}\label{eq:parity-cliff}
+  \sup_{s_1, \dots, s_n \in [-a, a]} \sum_{j=1}^{n} |s_j - s_{j+1}| \;=\; 4\left\lfloor \frac{n}{2} \right\rfloor a
+  \qquad (s_{n+1} \coloneqq s_1).
+\end{equation}
+\end{proposition}
+
+\begin{proof}
+For the upper bound, when $n = 2k$ is even, each of the $2k$ steps satisfies $|s_j - s_{j+1}| \le 2a$, giving total perimeter at most $4 k a = 4\lfloor n/2 \rfloor a$. When $n = 2k + 1$ is odd, we induct on $k$ using the elementary four-point arc reduction: for any $x_1, x_2, x_3, x_4 \in [-a, a]$,
+\[
+  |x_1 - x_2| + |x_2 - x_3| + |x_3 - x_4| \;\le\; |x_1 - x_4| + 4a.
+\]
+(Indeed, put $d_j \coloneqq x_j - x_{j+1}$ for $j = 1, 2, 3$, so $d_1 + d_2 + d_3 = x_1 - x_4$ and $|d_j| \le 2a$. If all three $d_j$ share a sign, then $|d_1| + |d_2| + |d_3| = |x_1 - x_4|$; otherwise exactly one step $d_r$ has sign opposite to the other two, giving $|d_1| + |d_2| + |d_3| = \pm(d_1 + d_2 + d_3) + 2|d_r| \le |x_1 - x_4| + 4a$.) Deleting two interior vertices at a time reduces any $(2k+1)$-cycle starting and ending at $s_1$ to the trivial $1$-cycle $|s_1 - s_1| = 0$ plus at most $4k a$, proving $\sum_{j=1}^{2k+1} |s_j - s_{j+1}| \le 4ka = 4\lfloor n/2 \rfloor a$.
+
+For sharpness, take the alternating tuple $s_j = (-1)^j a$ for $1 \le j \le 2\lfloor n/2 \rfloor$ (with $s_n = -a$ when $n$ is odd); every adjacent alternating pair contributes $2a$ and (for odd $n$) the final repeated step contributes $0$, achieving exact equality $4\lfloor n/2 \rfloor a$ (explicitly $[-a, a, -a] \mapsto 4a$ at $n = 3$ and $[-a, a, -a, a] \mapsto 8a$ at $n = 4$).
+\end{proof}
+
+\begin{proposition}[Zero-duality-gap Strassen primal optimality]\label{prop:strassen}
+For every $t \in [\frac{1}{18}, \frac{1}{6}]$ and arbitrary real weights $(\nu_1, \nu_2, \nu_3)$, set $x_0 \coloneqq x_0(t) = (5t - \frac{1}{6})/(2t)$, $N \coloneqq \nu_1 + 2\nu_2 + 3\nu_3$,
+\[
+  M_2 \;\coloneqq\; \frac{\nu_1}{x_0}\, x_0^2 + 4\nu_2 + 9\nu_3,
+  \qquad
+  M_3 \;\coloneqq\; \frac{\nu_1}{x_0}\, x_0^3 + 8\nu_2 + 27\nu_3.
+\]
+Then the extended cubic Schur--Horn bound~\eqref{eq:master-bound} attains exact equality:
+\begin{equation}\label{eq:strassen-eq}
+  a_1(t)\, N + a_2(t)\, M_2 - t\, M_3 + c_1(t)\, \nu_1 \;=\; \nu_1 + \nu_2 + \nu_3.
+\end{equation}
+\end{proposition}
+
+\begin{proof}
+Because $x_0 = a_2(t)/(2t)$, the $\nu_1$-coefficient on the left-hand side of~\eqref{eq:strassen-eq} equals
+\[
+  a_1(t) + a_2(t) x_0 - t x_0^2 + c_1(t)
+  \;=\; a_1(t) + \frac{a_2(t)^2}{4t} + \left(1 - a_1(t) - \frac{a_2(t)^2}{4t}\right)
+  \;=\; 1.
+\]
+For $m \in \{2, 3\}$, the factorization~\eqref{eq:magic-factor} gives $a_1(t) m + a_2(t) m^2 - t m^3 = 1$, so the coefficients of $\nu_2$ and $\nu_3$ also equal $1$.
+\end{proof}
+
+\begin{proof}[Proof of Theorem~\ref{thm:sharpness}]
+For~(i), the $n$-th trace $\Tr(H(\psi)^n)$ involves the translation-invariant test function $\prod_{j=1}^n K(x_j - x_{j+1})$, whose Fourier frequencies on the hyperplane $\sum_{j=1}^n \xi_j = 0$ are $\xi_j = s_j - s_{j+1}$ with $s_j \in \supp(\psi) \subset [-a, a]$. By Proposition~\ref{prop:parity-cliff}, staying strictly inside Rudnick--Sarnak's support zone $\sum_{j=1}^n |\xi_j| < 2$~\cite[Theorem~1.1]{RudnickSarnak1996} requires $4\lfloor n/2 \rfloor a \le 2$, i.e., $a \le \frac{1}{2\lfloor n/2 \rfloor}$. Thus $a \le \frac{1}{2}$ holds for both $n = 2$ and $n = 3$, whereas $n = 4$ collapses abruptly to $a \le \frac{1}{4}$.
+
+Moreover, assuming RH, let $\psi \in C_c^\infty(-\frac{1}{2}, \frac{1}{2})$ be any even nonnegative probability density supported in $[-\frac{1}{4}, \frac{1}{4}]$. Cauchy--Schwarz gives $I_2(\psi) = \int_{-1/4}^{1/4} \psi(s)^2\,ds \ge 2(\int_{-1/4}^{1/4}\psi)^2 = 2$, and $J_2(\psi) > 0$, whence $M_2(\psi) = I_2(\psi) + J_2(\psi) > 2$. For any finite PSD matrix $H \succeq 0$ with eigenvalues $\lambda_j \ge 0$ and $\sum \lambda_j = M$, H{\"o}lder's inequality with exponents $\frac{3}{2}$ and $3$ gives
+\[
+  \sum_{j} \lambda_j^2 \;=\; \sum_{j} \lambda_j^{2/3}\lambda_j^{4/3}
+  \;\le\; \left(\sum_{j} \lambda_j\right)^{2/3}\left(\sum_{j} \lambda_j^4\right)^{1/3},
+  \qquad\text{so}\qquad
+  \frac{\Tr(H^4)}{M} \;\ge\; \left(\frac{\Tr(H^2)}{M}\right)^3.
+\]
+Since $\supp(\psi) \subset [-\frac{1}{4}, \frac{1}{4}] \subset (-\frac{1}{2}, \frac{1}{2})$, applying Proposition~\ref{prop:trace-asymp} directly to $H(\psi)$ and taking $T \to \infty$ gives $\liminf_{T\to\infty} \Tr(H(\psi)^4)/(N(2T) - N(T)) \ge M_2(\psi)^3 > 8$.
+
+For~(ii), Proposition~\ref{prop:strassen} proves exact equality~\eqref{eq:strassen-eq}. Furthermore, for the quartic window~\eqref{eq:quartic-window} at its optimal parameter $t^* \approx 0.05728019$ ($x_0^* \approx 1.04516300$) and $\nu_1 = p_1 = 0.7127406684$, solving the two linear equations $2\nu_2 + 3\nu_3 = 1 - p_1$ and $4\nu_2 + 9\nu_3 = M_2(\psi) - p_1 x_0^*$ yields strictly positive weights
+\[
+  \nu_2^* \;\approx\; 0.13929582 \;>\; 0,
+  \qquad
+  \nu_3^* \;\approx\; 0.00288923 \;>\; 0,
+\]
+whose third eigenvalue moment $p_1 (x_0^*)^2 + 8\nu_2^* + 27\nu_3^*$ matches $M_3(\psi)$ identically (since $\partial_t(a_1 + a_2 M_2 - t M_3 + c_1 p_1) = 0$ at $t^*$). Because the four-point eigenvalue measure $\mu_{\mathrm{eig}} = \nu_1(1 - (x_0^*)^{-1})\delta_0 + (\nu_1/x_0^*)\delta_{x_0^*} + \nu_2^*\delta_2 + \nu_3^*\delta_3$ majorizes the multiplicity measure $\mu_{\mathrm{mult}} = \nu_1 \delta_1 + \nu_2^* \delta_2 + \nu_3^* \delta_3$ in the sense of Strassen (replacing the atom $1$ by the mean-$1$ two-point spread $(1 - (x_0^*)^{-1})\delta_0 + (x_0^*)^{-1}\delta_{x_0^*}$), the primal distinct-zero density $\nu_1 + \nu_2^* + \nu_3^* = 0.8549257176\ldots$ equals the dual Schur--Horn bound at $t^*$ with zero duality gap (and Theorem~\ref{thm:main}'s rational $t = \frac{1031}{18000}$ matches it to nine decimal places, $0.8549257174\ldots$). Its moments are $\sum m^2 \nu_m^* \approx 1.29592703$ (strictly below the optimal bandlimited $|\alpha|\le 1$ pair-correlation minimum $\mu_2^* = \frac{1}{2} + \frac{1}{\sqrt{2}}\cot(\frac{1}{\sqrt{2}}) \approx 1.32749930$), multiplicity fourth moment $\sum m^4 \nu_m^* \approx 3.17550161$, and eigenvalue fourth moment $\int \lambda^4\,d\mu_{\mathrm{eig}} = p_1 (x_0^*)^3 + 16\nu_2^* + 81\nu_3^* \approx 3.27649712 < 8$, confirming simultaneously that neither bandlimited $n = 2$ nor $a \le \frac{1}{4}$ quartic $M_4$ constraints bind at the cubic extremal.
+\end{proof}
+
+\section{Zero-Mollifier $m \ge k$ Multiplicity-Tail Bounds}
+
+The same Bochner matrix $H(\psi)$ and doubly-stochastic Schur--Horn mechanism yield sharp upper bounds on high-multiplicity zeros without any mollifier input $p_1$. For any $x_0 \ge 0$, define the $C^1$ quadratic-tangent minorant
+\begin{equation}\label{eq:quad-minorant}
+  \Phi_{x_0}(x) \;\coloneqq\; x\bigl(\max(0, x - x_0)\bigr)^2 \;=\;
+  \begin{cases}
+    0, & 0 \le x \le x_0, \\
+    x(x - x_0)^2, & x > x_0.
+  \end{cases}
+\end{equation}
+
+\begin{proposition}[Doubly-stochastic $m \ge k$ multiplicity-tail master inequality]\label{prop:tail-master}
+For every $x_0 \ge 0$, $\Phi_{x_0}$ is convex on $[0, \infty)$ and satisfies $\Phi_{x_0}(x) \le x_0^2 x - 2 x_0 x^2 + x^3$ for all $x \ge 0$. Consequently, for any finite Hermitian PSD matrix $H \in \C^{S \times S}$ with positive integer diagonal entries $H_{ii} = m_i$, every integer $k \ge 2$, and every $x_0 \in [1, k)$,
+\begin{equation}\label{eq:tail-finite}
+  (k - x_0)^2 \sum_{\substack{i \in S \\ m_i \ge k}} m_i
+  \;\le\; x_0^2 \sum_{i \in S} m_i - 2 x_0 \Tr(H^2) + \Tr(H^3).
+\end{equation}
+\end{proposition}
+
+\begin{proof}
+Pointwise domination is immediate: $x_0^2 x - 2 x_0 x^2 + x^3 = x(x - x_0)^2 \ge 0$ for all $x \ge 0$, matching $\Phi_{x_0}(x)$ on $x > x_0$ and dominating $0$ on $0 \le x \le x_0$. For convexity on $[0, \infty)$, every $z \in [0, x_0]$ has supporting line $0 \le \Phi_{x_0}(u)$; for $z > x_0$, let $L_z(u) = z(z - x_0)^2 + (z - x_0)(3z - x_0)(u - z)$. When $0 \le u \le x_0$, $z(z - x_0) + (3z - x_0)(u - z) \le z(z - x_0) - (3z - x_0)(z - x_0) = -2z(z - x_0) \le 0$, so $L_z(u) \le 0 = \Phi_{x_0}(u)$; when $u > x_0$, $u(u - x_0)^2 - L_z(u) = (u - z)^2(u + 2z - 2x_0) \ge 0$. Thus $\Phi_{x_0}$ admits a global affine minorant at every $z \ge 0$, hence is convex on $[0, \infty)$.
+
+Write $H = U\Lambda U^*$ with $P_{ij} = |U_{ij}|^2$ doubly stochastic, $m_i = \sum_j P_{ij}\lambda_j$, and $\sum_i m_i = \sum_j \lambda_j$. Since $x_0 < k \le m_i$ implies $(k - x_0)^2 m_i \le (m_i - x_0)^2 m_i = \Phi_{x_0}(m_i)$ and $\Phi_{x_0} \ge 0$ everywhere, Jensen's inequality gives
+\begin{align*}
+  (k - x_0)^2 \sum_{m_i \ge k} m_i
+  &\;\le\; \sum_{i \in S} \Phi_{x_0}(m_i)
+  \;\le\; \sum_{i \in S} \sum_{j \in S} P_{ij}\,\Phi_{x_0}(\lambda_j)
+  \;=\; \sum_{j \in S} \Phi_{x_0}(\lambda_j) \\
+  &\;\le\; \sum_{j \in S} \bigl(x_0^2 \lambda_j - 2 x_0 \lambda_j^2 + \lambda_j^3\bigr)
+  \;=\; x_0^2 \sum_{i \in S} m_i - 2 x_0 \Tr(H^2) + \Tr(H^3). \qedhere
+\end{align*}
+\end{proof}
+
+\begin{proposition}[Closed-form optimum and zero-duality-gap optimality]\label{prop:tail-strassen}
+For every $k \ge 2$, $x_0 > 0$, and real weights $(\nu_1, \nu_k)$, setting $N \coloneqq \nu_1 + k \nu_k$, $M_2 \coloneqq (\nu_1/x_0) x_0^2 + k^2 \nu_k$, and $M_3 \coloneqq (\nu_1/x_0) x_0^3 + k^3 \nu_k$ gives exact equality
+\[
+  (k - x_0)^2 (k \nu_k) \;=\; x_0^2 N - 2 x_0 M_2 + M_3.
+\]
+Moreover, for fixed moments $1 < M_2 < k$ satisfying $M_2^2 \le M_3 \le (k + 1) M_2 - k$ (noting $M_3 \ge M_2^2$ holds automatically for any mean-$1$ nonnegative eigenvalue spectrum by Cauchy--Schwarz), the right-hand side of~\eqref{eq:tail-master} is uniquely minimized over $x_0 \in [1, k)$ at $x_0^* = (k M_2 - M_3)/(k - M_2)$ with value $(M_3 - M_2^2)/(k^2 - 2 k M_2 + M_3)$.
+\end{proposition}
+
+\begin{proof}
+Direct algebra gives $x_0^2(\nu_1 + k \nu_k) - 2 x_0(\nu_1 x_0 + k^2 \nu_k) + (\nu_1 x_0^2 + k^3 \nu_k) = k(k - x_0)^2 \nu_k$. Next, $M_3 \ge M_2^2$ implies $k^2 - 2 k M_2 + M_3 \ge (k - M_2)^2 > 0$, so $x_0^* = (k M_2 - M_3)/(k - M_2) < k$, while $M_3 \le (k + 1)M_2 - k$ ensures $x_0^* \ge 1$. Differentiating $(x_0^2 - 2 x_0 M_2 + M_3)/(k - x_0)^2$ with respect to $x_0$ gives $2\bigl((k - M_2) x_0 - (k M_2 - M_3)\bigr)/(k - x_0)^3$, which vanishes uniquely at $x_0^* \in [1, k)$ with minimum value $(M_3 - M_2^2)/(k^2 - 2 k M_2 + M_3)$.
+\end{proof}
+
+\begin{proof}[Proof of Theorem~\ref{thm:tails}]
+Apply Proposition~\ref{prop:tail-master} to the matrix $H$ of Proposition~\ref{prop:trace-asymp} for the mollified window $\psi_\varepsilon \in C_c^\infty(-\frac{1}{2}, \frac{1}{2})$, divide by $(k - x_0)^2 (N(2T) - N(T))$, take $\limsup_{T\to\infty}$, and let $\varepsilon \to 0^+$. Denoting the right-hand side of~\eqref{eq:tail-master} by $\beta$ and $A(T) \coloneqq \sum_{0 < \gamma_\rho \le T,\, m_\rho \ge k} m_\rho$, fix $\eta > 0$ and $M \in \N$. Summing the dyadic upper bound $A(T/2^{j-1}) - A(T/2^j) \le (\beta + \eta)(N(T/2^{j-1}) - N(T/2^j))$ over $1 \le j \le M$ for all sufficiently large $T$ and bounding the remaining low-height tail trivially by $A(T/2^M) \le N(T/2^M) = 2^{-M} N(T)(1 + o(1))$ gives $\limsup_{T\to\infty} A(T)/N(T) \le (\beta + \eta) + 2^{-M}$. Letting $M \to \infty$ and $\eta \to 0^+$ establishes~\eqref{eq:tail-master}, and~\eqref{eq:tail-sites} follows from $k N_{\ge k}(T) \le A(T)$.
+
+Evaluating~\eqref{eq:tail-master}--\eqref{eq:tail-sites} on the single rational quartic window~\eqref{eq:quartic-window} using the exact rational moments $M_2(\psi) = \frac{584322118}{439962985}$ and $M_3(\psi) = \frac{12050710340847}{6114165602545}$ from Proposition~\ref{prop:quartic-moments} gives:
+\begin{itemize}[leftmargin=1.5em]
+  \item At $k = 2$, $x_0 = \frac{51}{50}$: $h_2 = 0.3144435062\ldots$, hence
+  \[
+    \liminf_{T \to \infty} \frac{N_s(T)}{N(T)} \;=\; 1 - \limsup_{T \to \infty} \frac{1}{N(T)}\sum_{m_\rho \ge 2} m_\rho \;\ge\; 1 - h_2 \;=\; 0.6855564937\ldots \;>\; 0.685556.
+  \]
+  \item At $k = 3$, $x_0 = \frac{301}{250}$: $h_3 = 0.0689668752\ldots < 0.068967$ and $h_3/3 = 0.0229889584\ldots < 0.022989$.
+  \item At $k = 4$, $x_0 = \frac{1251}{1000}$: $h_4 = 0.0281861417\ldots < 0.028187$ and $h_4/4 = 0.0070465354\ldots < 0.007047$.
+\end{itemize}
+Table~\ref{tab:tails} summarizes these zero-mollifier bounds alongside both the optimal bandlimited ($|\alpha| \le 1$) pair-correlation baseline ($\mu_2^* = \frac{1}{2} + \frac{1}{\sqrt{2}}\cot(\frac{1}{\sqrt{2}}) \approx 1.327499$, giving $h_k \le \frac{\mu_2^* - 1}{k - 1}$ via $(k - 1) h_k \le \sum (m - 1) m \nu_m \le \mu_2^* - 1$) and Chirre--Gon{\c{c}}alves--de Laat's SDP pair-correlation bound~\cite{ChirreGoncalvesDeLaat2020} ($\limsup N^*(T)/N(T) \le 1.3208$, giving $h_k \le \frac{0.3208}{k - 1}$).
+\end{proof}
+
+\begin{table}[ht]
+\centering
+\footnotesize
+\caption{Zero-mollifier RH multiplicity bounds from the single rational quartic window~\eqref{eq:quartic-window} (Theorem~\ref{thm:tails}) compared against bandlimited ($|\alpha| \le 1$, $\mu_2^* \approx 1.3275$) and SDP~\cite{ChirreGoncalvesDeLaat2020} ($1.3208$) pair-correlation ($n = 2$) baselines.}\label{tab:tails}
+\smallskip
+\begin{tabular}{@{} >{\raggedright\arraybackslash}p{3.6cm} l l >{\raggedright\arraybackslash}p{5.5cm} @{}}
+\toprule
+Quantity & $x_0$ & Theorem~\ref{thm:tails} & Pair-correlation ($n = 2$) baselines \\
+\midrule
+Simple $\liminf N_s/N$ & $\frac{51}{50}$ ($k = 2$) & $\ge 0.685556$ & $\frac{2}{3}$~\cite{Montgomery1973}, $0.6727$~\cite{CheerGoldston1993}, $0.6792$~\cite{ChirreGoncalvesDeLaat2020} \\[0.4ex]
+$m \ge 3$ weight $\limsup h_3$ & $\frac{301}{250}$ ($k = 3$) & $\le 0.068967$ & $\frac{\mu_2^* - 1}{2} \approx 0.163750$ ($2.37\times$); SDP $0.1604$ ($2.32\times$) \\[0.4ex]
+$m \ge 3$ sites $\limsup N_{\ge 3}/N$ & $\frac{301}{250}$ ($k = 3$) & $\le 0.022989$ & $\frac{\mu_2^* - 1}{6} \approx 0.054583$; SDP $0.053467$ \\[0.4ex]
+$m \ge 4$ weight $\limsup h_4$ & $\frac{1251}{1000}$ ($k = 4$) & $\le 0.028187$ & $\frac{\mu_2^* - 1}{3} \approx 0.109166$; SDP $0.106933$ \\[0.4ex]
+$m \ge 4$ sites $\limsup N_{\ge 4}/N$ & $\frac{1251}{1000}$ ($k = 4$) & $\le 0.007047$ & $\frac{\mu_2^* - 1}{12} \approx 0.027292$; SDP $0.026733$ \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\section{Formal Verification in Lean~4}\label{sec:lean}
+
+Every algebraic, convexity, Schur--Horn, Gini symmetry, parity cliff, Strassen optimality, and exact moment-integral component of this note is formally verified in Lean~4 (\texttt{v4.33.1} with Mathlib) in the companion repository \texttt{syz51/\allowbreak zeta-\allowbreak distinct-\allowbreak zeros-\allowbreak schur-\allowbreak horn}. To facilitate auditing, the five core definitions live in \texttt{Distinct\allowbreak Zeros/\allowbreak Defs.lean}, all $21$ theorem statements appear without proofs in the human-readable file \texttt{Statement.\allowbreak lean} (paired with \texttt{comparator.\allowbreak json}), and the complete zero-\texttt{sorry} proofs and four non-vacuity \texttt{example} witnesses live in \texttt{Distinct\allowbreak Zeros/\allowbreak Spectral\allowbreak Zero\allowbreak Bounds.lean} (exported by \texttt{Solution.\allowbreak lean}). The compiled proof artifact passes four independent verification layers:
+\begin{enumerate}[label=(\arabic*),leftmargin=2em]
+  \item \texttt{lake build --wfail} on \texttt{DistinctZeros} and \texttt{Solution} with \texttt{autoImplicit = false} (zero warnings, zero \texttt{sorry});
+  \item bundled kernel replay via \texttt{lake env leanchecker Distinct\allowbreak Zeros.\allowbreak Defs Distinct\allowbreak Zeros.\allowbreak Spectral\allowbreak Zero\allowbreak Bounds Solution};
+  \item export of all $21$ theorems via \texttt{lean4export} and independent type-checking by the Rust kernel \texttt{nanoda\_bin} (\texttt{ammkrn/nanoda\_lib}, strictly permitting \texttt{[propext, Classical.choice, Quot.sound]});
+  \item automated kernel type-equality (\texttt{Statement} vs.\ \texttt{Solution}) and \texttt{\#print axioms} auditing via \texttt{scripts/check\_axioms.py}.
+\end{enumerate}
+Table~\ref{tab:lean} records the exact separation between Lean~4 kernel certification (Layer~A) and classical analytic number theory inputs (Layer~B).
+
+\begin{table}[ht]
+\centering
+\footnotesize
+\caption{Exact separation between Lean~4 kernel certification (Layer~A, $21$ theorems) and analytic inputs (Layer~B).}\label{tab:lean}
+\smallskip
+\begin{tabular}{@{} >{\raggedright\arraybackslash}p{3.1cm} >{\raggedright\arraybackslash}p{6.6cm} >{\raggedright\arraybackslash}p{4.6cm} @{}}
+\toprule
+Result in This Note & Lean~4 Declaration(s) (Layer~A) & Analytic Inputs (Layer~B) \\
+\midrule
+Prop.~\ref{prop:minorant} ($\varphi_t \le g_t$, convex) & \texttt{cubicMinorant\_le\_poly}, \texttt{cubicMinorant\_convex} & None (100\% in Lean) \\[0.4ex]
+Prop.~\ref{prop:discrete} (discrete cert.) & \texttt{extended\_cubic\_integer\_bound} & Equality at $m=1,2,3$ checked on paper \\[0.4ex]
+Prop.~\ref{prop:schur-horn} (Schur--Horn) & \texttt{extended\_cubic\_schur\_horn\_\allowbreak distinct\_zeros}, \texttt{schur\_horn\_cubicMinorant\_bound}, \texttt{schur\_horn\_distinct\_zeros\_from\_\allowbreak doubly\_stochastic} & Hermitian spectral theorem $H = U\Lambda U^*$ giving $P_{ij} = |U_{ij}|^2$ \\[0.4ex]
+Lemma~\ref{lem:gini} (Gini symmetry) & \texttt{gini\_cubic\_symmetry\_identity} & Tonelli step $\int F(1-F) = \frac{1}{2}J_2$ \\[0.4ex]
+Prop.~\ref{prop:quartic-moments} ($\psi, M_2, M_3$) & \texttt{quarticWindow\_ge\_lower}, \texttt{quarticWindow\_integral\_eq\_one}, \texttt{quarticWindow\_M2\_exact}, \texttt{quarticWindow\_M3\_exact} & Even-symmetry reduction~\eqref{eq:J2-1d}--\eqref{eq:J3-1d}; 1D \texttt{intervalIntegral}s evaluated in Lean kernel \\[0.4ex]
+Thm.~\ref{thm:main} ($> 0.85492571$) & \texttt{quarticWindow\_distinct\_zeros\_\allowbreak certificate} & RH, Prop.~\ref{prop:trace-asymp} (\cite{Montgomery1973,Hejhal1994,RudnickSarnak1996}), and Xu's dyadic $p_1$~\cite[\S6.6, Lem.~2.1]{Xu2026} \\[0.4ex]
+Thm.~\ref{thm:sharpness} / Props.~\ref{prop:parity-cliff}--\ref{prop:strassen} & \texttt{cycle\_l1\_parity\_cliff\_upper}, \texttt{cycle\_l1\_parity\_cliff\_sharp}, \texttt{strassen\_cubic\_primal\_optimality} & General-$n$ sharpness ($n=3,4$ in Lean); Rudnick--Sarnak $\sum|\xi_j| < 2$; H{\"o}lder $M_4 \ge M_2^3 > 8$; quartic $\nu_2^*, \nu_3^* > 0$ at $t^*$ \\[0.4ex]
+Thm.~\ref{thm:tails} / Props.~\ref{prop:tail-master}--\ref{prop:tail-strassen} & \texttt{quadraticTangentMinorant\_le\_poly}, \texttt{quadraticTangentMinorant\_convex}, \texttt{schur\_horn\_quadraticTangent\allowbreak Minorant\_bound}, \texttt{schur\_horn\_multiplicity\_tail\_from\_\allowbreak doubly\_stochastic}, \texttt{strassen\_tail\_primal\_optimality}, \texttt{quarticWindow\_multiplicity\_tail\_\allowbreak certificates} & RH, Prop.~\ref{prop:trace-asymp}, Hermitian spectral theorem $H = U\Lambda U^*$, and closed-form minimizer $x_0^*$ in Prop.~\ref{prop:tail-strassen} \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\FloatBarrier
+\section*{Acknowledgments and Transparency Disclosure}
+
+The author thanks the developers of Lean~4, Mathlib, and \texttt{nanoda\_lib} for the formal verification infrastructure that enabled multi-kernel certification of all algebraic, convexity, Schur--Horn, parity-cliff, Strassen-optimality, and exact moment-integral steps in this note.
+
+\medskip\noindent\textbf{AI-Assisted Research and Formal Verification Disclosure.}
+In accordance with contemporary scientific transparency standards, we record the exact division of labor behind this note. The human author conceived and directed the research program, designed the adversarial verification and formal-audit workflow, selected the publication scope, reviewed every proof step and citation, and assumes full scientific responsibility for the manuscript. Large-language-model agents (Gemini~4 Neon via Antigravity) carried out the primary mathematical derivations (the one-parameter minorant family, frame-free Bochner-PSD and Gini-identity proof, exact rational quartic window, parity-cliff and Strassen-optimality proofs, and multiplicity-tail master theorem), wrote the Lean~4 formalization and Python/FLINT verification scripts, drafted the \LaTeX{} manuscript, and performed isolated adversarial referee audits. All Layer~A claims were independently machine-checked by the Lean~4 kernel (\texttt{v4.33.1}), \texttt{leanchecker}, and the independent Rust kernel \texttt{nanoda\_bin} with zero \texttt{sorry} and standard foundations only.
+
+\bibliographystyle{amsplain}
+\bibliography{references}
+
+\end{document}
