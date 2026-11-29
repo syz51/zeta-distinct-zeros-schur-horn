@@ -30,18 +30,19 @@ whose second- and third-trace moments $M_2(\psi) = \frac{584322118}{439962985}$ 
 
 - [`paper/main.pdf`](paper/main.pdf) — compiled manuscript PDF (also built from [`paper/main.tex`](paper/main.tex) and [`paper/references.bib`](paper/references.bib) in CI).
 - [`lean/README.md`](lean/README.md) — plain-prose guide to the Lean 4 formalization, theorem-by-theorem mapping to the paper, and exact boundaries.
-- [`lean/Statement.lean`](lean/Statement.lean) — concise, proof-free specification of all 21 formalized theorem statements, paired with [`lean/comparator.json`](lean/comparator.json) (`"enable_nanoda": true`).
+- [`lean/Statement.lean`](lean/Statement.lean) — concise, proof-free specification of all 26 formalized theorem statements, paired with [`lean/comparator.json`](lean/comparator.json) (`"enable_nanoda": true`).
 - [`lean/DistinctZeros/Defs.lean`](lean/DistinctZeros/Defs.lean) — the 5 core mathematical definitions.
-- [`lean/DistinctZeros/SpectralZeroBounds.lean`](lean/DistinctZeros/SpectralZeroBounds.lean) — complete zero-`sorry` proofs of all 21 theorems and 4 non-vacuity `example` witnesses.
+- [`lean/DistinctZeros/SpectralZeroBounds.lean`](lean/DistinctZeros/SpectralZeroBounds.lean) — zero-`sorry` proofs of the convexity, Schur–Horn, quartic `intervalIntegral`, parity-cliff, Strassen, and multiplicity-tail theorems (21 theorems + 4 witnesses).
+- [`lean/DistinctZeros/HermitianSpectral.lean`](lean/DistinctZeros/HermitianSpectral.lean) — complex Hermitian PSD spectral theorem (`Matrix.IsHermitian.spectral_theorem` on `H : Matrix n n ℂ`), finite-matrix Hölder bound `(Re Tr(H²))³ ≤ (Re Tr(H))² · Re Tr(H⁴)`, general-$n$ parity-cliff sharpness, and Proposition 6.2's closed-form minimizer (5 theorems + 1 matrix witness).
 - [`lean/Solution.lean`](lean/Solution.lean) & [`lean/DistinctZeros/VerifyAxioms.lean`](lean/DistinctZeros/VerifyAxioms.lean) — verified solution entry point and `#print axioms` audit target.
 - [`scripts/verify_flint.py`](scripts/verify_flint.py) — independent 60-digit FLINT ball-arithmetic and exact SymPy verification of every numerical constant, comparison row, and Strassen primal–dual equality in the paper.
-- [`scripts/check_axioms.py`](scripts/check_axioms.py) — automated check that all 21 theorems in `lean/comparator.json` appear in `Statement.lean` and depend only on `{propext, Classical.choice, Quot.sound}`.
+- [`scripts/check_axioms.py`](scripts/check_axioms.py) — automated Lean kernel type-equality (`Statement` vs. `Solution`) and `#print axioms` check for all 26 theorems in `lean/comparator.json`.
 - [`.github/workflows/verify.yml`](.github/workflows/verify.yml) — CI running all four Lean verification layers (including independent Rust kernel `nanoda_bin`), FLINT/SymPy certification, and Tectonic PDF compilation.
 
 ## What is and is not formalized
 
-- **Formalized in Lean 4:** All 21 algebraic, convexity, doubly-stochastic Jensen / Schur–Horn, Gini-symmetry, $n$-cycle parity-cliff, Strassen primal–dual optimality, and exact `intervalIntegral` moment-evaluation theorems (`lean/DistinctZeros/SpectralZeroBounds.lean`). Zero `sorry`, zero custom axioms, checked with `lake build --wfail`, `lake env leanchecker Solution`, `#print axioms`, and the independent Rust typechecker `nanoda_bin`.
-- **Not formalized in Lean 4 (proved analytically in `paper/main.pdf` or cited from primary literature):** The Riemann Hypothesis, the analytic trace asymptotics $\frac{1}{N}\mathrm{Tr}(H^n) \to M_n(\psi)$ ($n = 2, 3$) from Montgomery (1973), Hejhal (1994), and Rudnick–Sarnak (1996) (Section 3), Yuanda Xu's conditional simple-zero bound $p_1 = 0.7127406684$ (`arXiv:2611.34546v1`, Theorem 1 & Lemma 2.1), and the finite-dimensional Hermitian spectral theorem yielding $P_{ij} = \lvert U_{ij}\rvert^2$. See [`lean/README.md`](lean/README.md) for the exact theorem-by-theorem boundary.
+- **Formalized in Lean 4:** All 26 algebraic, convexity, complex Hermitian PSD spectral / Schur–Horn (`H : Matrix n n ℂ`), finite-matrix Hölder, Gini-symmetry, general-$n$ parity-cliff, Strassen primal–dual optimality, closed-form minimizer, and exact `intervalIntegral` moment-evaluation theorems (`lean/DistinctZeros/SpectralZeroBounds.lean` and `lean/DistinctZeros/HermitianSpectral.lean`). Zero `sorry`, zero custom axioms, checked with `lake build --wfail`, `lake env leanchecker`, kernel `Statement == Solution` type-equality + `#print axioms`, and the independent Rust typechecker `nanoda_bin`.
+- **Not formalized in Lean 4 (proved analytically in `paper/main.pdf` or cited from primary literature):** Only the three deep analytic number theory inputs whose prerequisites do not yet exist in Mathlib: (1) the Riemann Hypothesis itself; (2) the asymptotic evaluation $\frac{1}{N}\mathrm{Tr}(H^n) \to M_n(\psi)$ ($n = 2, 3$) from Montgomery (1973), Hejhal (1994), and Rudnick–Sarnak (1996) (Section 3); and (3) Yuanda Xu's conditional simple-zero lower bound $p_1 = 0.7127406684$ (`arXiv:2611.34546v1`, Theorem 1 & Lemma 2.1). See [`lean/README.md`](lean/README.md) for the exact theorem-by-theorem boundary.
 
 ## Verification
 
@@ -51,7 +52,7 @@ whose second- and third-trace moments $M_2(\psi) = \frac{584322118}{439962985}$ 
 cd lean
 lake build --wfail
 lake build Statement
-lake env leanchecker DistinctZeros.Defs DistinctZeros.SpectralZeroBounds Solution
+lake env leanchecker DistinctZeros.Defs DistinctZeros.SpectralZeroBounds DistinctZeros.HermitianSpectral Solution
 cd ..
 uv run --project scripts python scripts/check_axioms.py
 ```

@@ -1,20 +1,25 @@
 import Mathlib.Algebra.BigOperators.Group.Finset.Basic
+import Mathlib.Analysis.Matrix.PosDef
+import Mathlib.Data.Complex.Basic
 import Mathlib.MeasureTheory.Integral.IntervalIntegral.Basic
 import DistinctZeros.Defs
 
 /-!
 # Human-Readable Theorem Statements (Comparator Specification)
 
-This file states all 21 formalized theorems without proofs so that a referee or
-auditor can inspect every exact Lean signature in under two minutes without
-reading through proof bodies or polynomial antiderivatives.
+This file states all 26 formalized theorems without proofs so that a referee or
+auditor can inspect every exact Lean signature without reading through proof
+bodies or polynomial antiderivatives.
 
 Every declaration below is proved with zero `sorry` and strictly standard axioms
 (`propext`, `Classical.choice`, `Quot.sound`) in `DistinctZeros/SpectralZeroBounds.lean`
-and exported by `Solution.lean`. See `comparator.json` and `lean/README.md`.
+and `DistinctZeros/HermitianSpectral.lean`, and exported by `Solution.lean`.
+See `comparator.json` and `lean/README.md`.
 -/
 
 namespace DistinctZeros
+
+open scoped ComplexOrder
 
 /-! ## Part 1: Extended Cubic Schur–Horn Distinct-Zero Inequality -/
 
@@ -187,5 +192,43 @@ theorem quarticWindow_multiplicity_tail_certificates :
     h3 / 3 < (22989 / 1000000 : ℝ) ∧
     h4 < (28187 / 1000000 : ℝ) ∧
     h4 / 4 < (7047 / 1000000 : ℝ) := by sorry
+
+/-! ## Part 5: Complex Hermitian PSD Matrices, General-`n` Sharpness & Closed-Form Minimum -/
+
+theorem hermitian_psd_distinct_zeros_bound {n : Type*} [Fintype n] [DecidableEq n]
+    (H : Matrix n n ℂ) (hH : H.PosSemidef) (m : n → ℕ)
+    (hm : ∀ i : n, 1 ≤ m i) (hdiag : ∀ i : n, H i i = (m i : ℂ))
+    {t : ℝ} (ht1 : 1 / 18 ≤ t) (ht2 : t ≤ 1 / 6) :
+    (5 / 6 - 6 * t) * (∑ i : n, (m i : ℝ)) +
+        (5 * t - 1 / 6) * ((H ^ 2).trace).re - t * ((H ^ 3).trace).re +
+        (1 - (5 / 6 - 6 * t) - (5 * t - 1 / 6) ^ 2 / (4 * t)) *
+          (∑ i : n, if m i = 1 then (1 : ℝ) else 0) ≤
+      ∑ _i : n, (1 : ℝ) := by sorry
+
+theorem hermitian_psd_multiplicity_tail_bound {n : Type*} [Fintype n] [DecidableEq n]
+    (H : Matrix n n ℂ) (hH : H.PosSemidef) (m : n → ℕ)
+    (hdiag : ∀ i : n, H i i = (m i : ℂ))
+    (x₀ : ℝ) (k : ℕ) (hx₀_lo : 1 ≤ x₀) (hx₀_hi : x₀ < (k : ℝ)) :
+    ((k : ℝ) - x₀) ^ 2 * (∑ i ∈ (Finset.univ : Finset n).filter (fun i => k ≤ m i), (m i : ℝ)) ≤
+      x₀ ^ 2 * (∑ i : n, (m i : ℝ)) - 2 * x₀ * ((H ^ 2).trace).re + ((H ^ 3).trace).re := by sorry
+
+theorem hermitian_psd_trace4_holder_bound {n : Type*} [Fintype n] [DecidableEq n]
+    (H : Matrix n n ℂ) (hH : H.PosSemidef) :
+    (((H ^ 2).trace).re) ^ 3 ≤ ((H.trace).re) ^ 2 * ((H ^ 4).trace).re := by sorry
+
+theorem cycle_l1_parity_cliff_sharp_all {a : ℝ} (ha : 0 ≤ a) (n : ℕ) (hn : 2 ≤ n) :
+    ∃ xs : List ℝ, xs.length = n ∧ (∀ x ∈ xs, |x| ≤ a) ∧
+      cycleL1 xs = 4 * ((n / 2 : ℕ) : ℝ) * a := by sorry
+
+theorem multiplicity_tail_closed_form_min {M2 M3 : ℝ} {k : ℕ}
+    (_hM2_lo : 1 < M2) (hM2_hi : M2 < (k : ℝ))
+    (hM3_lo : M2 ^ 2 ≤ M3) (hM3_hi : M3 ≤ ((k : ℝ) + 1) * M2 - (k : ℝ)) :
+    let xstar : ℝ := ((k : ℝ) * M2 - M3) / ((k : ℝ) - M2)
+    1 ≤ xstar ∧ xstar < (k : ℝ) ∧
+    (xstar ^ 2 - 2 * xstar * M2 + M3) / ((k : ℝ) - xstar) ^ 2 =
+      (M3 - M2 ^ 2) / ((k : ℝ) ^ 2 - 2 * (k : ℝ) * M2 + M3) ∧
+    ∀ x₀ : ℝ, 1 ≤ x₀ → x₀ < (k : ℝ) →
+      (M3 - M2 ^ 2) / ((k : ℝ) ^ 2 - 2 * (k : ℝ) * M2 + M3) ≤
+        (x₀ ^ 2 - 2 * x₀ * M2 + M3) / ((k : ℝ) - x₀) ^ 2 := by sorry
 
 end DistinctZeros

@@ -1,2 +1,3 @@
 import DistinctZeros.Defs
 import DistinctZeros.SpectralZeroBounds
+import DistinctZeros.HermitianSpectral

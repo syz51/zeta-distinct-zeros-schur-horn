@@ -22,7 +22,12 @@
     "DistinctZeros.schur_horn_quadraticTangentMinorant_bound",
     "DistinctZeros.schur_horn_multiplicity_tail_from_doubly_stochastic",
     "DistinctZeros.strassen_tail_primal_optimality",
-    "DistinctZeros.quarticWindow_multiplicity_tail_certificates"
+    "DistinctZeros.quarticWindow_multiplicity_tail_certificates",
+    "DistinctZeros.hermitian_psd_distinct_zeros_bound",
+    "DistinctZeros.hermitian_psd_multiplicity_tail_bound",
+    "DistinctZeros.hermitian_psd_trace4_holder_bound",
+    "DistinctZeros.cycle_l1_parity_cliff_sharp_all",
+    "DistinctZeros.multiplicity_tail_closed_form_min"
   ],
   "permitted_axioms": [
     "propext",

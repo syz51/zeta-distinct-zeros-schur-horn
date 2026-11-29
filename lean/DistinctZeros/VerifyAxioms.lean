@@ -3,7 +3,7 @@ import Solution
 /-!
 # Axiom Audit Target
 
-Prints the exact axiom dependencies of all 21 formalized theorems in `Solution`.
+Prints the exact axiom dependencies of all 26 formalized theorems in `Solution`.
 Checked automatically by `scripts/check_axioms.py` and GitHub Actions CI.
 -/
 
@@ -28,3 +28,8 @@ Checked automatically by `scripts/check_axioms.py` and GitHub Actions CI.
 #print axioms DistinctZeros.schur_horn_multiplicity_tail_from_doubly_stochastic
 #print axioms DistinctZeros.strassen_tail_primal_optimality
 #print axioms DistinctZeros.quarticWindow_multiplicity_tail_certificates
+#print axioms DistinctZeros.hermitian_psd_distinct_zeros_bound
+#print axioms DistinctZeros.hermitian_psd_multiplicity_tail_bound
+#print axioms DistinctZeros.hermitian_psd_trace4_holder_bound
+#print axioms DistinctZeros.cycle_l1_parity_cliff_sharp_all
+#print axioms DistinctZeros.multiplicity_tail_closed_form_min

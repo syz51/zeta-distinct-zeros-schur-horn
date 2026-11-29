@@ -16,7 +16,7 @@ import sys
 from pathlib import Path
 
 HARDCODED_STANDARD_AXIOMS = {"propext", "Classical.choice", "Quot.sound"}
-EXPECTED_THEOREM_COUNT = 21
+EXPECTED_THEOREM_COUNT = 26
 
 
 def check_statement_solution_type_equality(lean_dir: Path, theorems: list[str]) -> int:
