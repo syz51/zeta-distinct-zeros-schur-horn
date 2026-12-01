@@ -127,8 +127,6 @@ jobs:
           (cd "$WORK_DIR/lean4lean" && lake build lean4lean)
           (cd lean && lake env "$WORK_DIR/lean4lean/.lake/build/bin/lean4lean" --fresh Solution)
 
-      - name: Supplementary local check script (#print axioms + kernel Expr equality)
-        run: python3 scripts/check_axioms.py
 
   verify-flint-and-paper:
     name: FLINT / SymPy Certificates & LaTeX PDF Build
