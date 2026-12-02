@@ -1,5 +1,5 @@
 {
-  "title": "A Sharpened Conditional Lower Bound on the Proportion of Distinct Zeros of zeta(s) via Extended Cubic Schur-Horn Majorization",
+  "title": "A Sharpened Conditional Lower Bound on the Proportion of Distinct Zeros of ζ(s) via Extended Cubic Schur–Horn Majorization",
   "upload_type": "publication",
   "publication_type": "preprint",
   "license": "MIT",
@@ -19,5 +19,5 @@
     "Lean 4",
     "formal verification"
   ],
-  "description": "Manuscript, 27-theorem Lean 4 formalization (v4.33.1 with Mathlib, independently verified via leanprover/comparator, lean4export, and the Rust kernel nanoda_bin with zero sorry and standard axioms only), and 60-digit FLINT/SymPy comparison suite establishing under the Riemann Hypothesis that at least 85.492571% of the nontrivial zeros of the Riemann zeta function are distinct, proving sharpness via the exact n-cycle parity-cliff bandwidth law and zero-duality-gap Strassen optimality, and deriving zero-mollifier multiplicity-tail bounds for m >= k from a single three-term rational quartic window."
+  "description": "Assuming the Riemann Hypothesis (RH), we prove that at least 85.492571% of the nontrivial zeros of the Riemann zeta function ζ(s) are distinct, improving upon the conditional bound 0.8536823046 of Yuanda Xu (2026) by more than 0.0012434. The proof combines a full one-parameter family of C¹ convex cubic minorants for Schur–Horn spectral majorization, a self-contained frame-free derivation of the second- and third-trace asymptotics via Montgomery–Hejhal–Rudnick–Sarnak correlation and the Gini three-point cancellation identity, and a single three-term even rational quartic window on [−1/2, 1/2] whose moment integrals are exact rational numbers saturating the smooth-window variational ceiling to eight decimal places. On the same framework we establish an exact n-cycle parity-cliff bandwidth law proving that n = 3 is the unique free bandwidth upgrade inside Rudnick–Sarnak's support zone, exact zero-duality-gap Strassen primal–dual optimality of the cubic minorant family, and zero-mollifier multiplicity-tail bounds yielding at least 68.5556% simple zeros and upper bounds of 0.068967 and 0.028187 on the weighted proportions of zeros of multiplicity at least 3 and at least 4, respectively. All 27 algebraic, convexity, spectral majorization, parity-cliff, Strassen-optimality, and exact polynomial-integral theorems are formally verified in Lean 4 with zero sorry and independent checking across five Lean kernels in three languages, accompanied by a 60-digit FLINT/SymPy comparison suite."
 }

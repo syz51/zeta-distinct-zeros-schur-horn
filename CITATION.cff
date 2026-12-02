@@ -1,7 +1,7 @@
 cff-version: 1.2.0
 message: "If you cite this paper or its Lean 4 formalization, please cite it using the metadata below."
 type: software
-title: "A Sharpened Conditional Lower Bound on the Proportion of Distinct Zeros of zeta(s) via Extended Cubic Schur-Horn Majorization"
+title: "A Sharpened Conditional Lower Bound on the Proportion of Distinct Zeros of ζ(s) via Extended Cubic Schur–Horn Majorization"
 version: 1.0.1
 doi: 10.5281/zenodo.24657737
 date-released: "2026-11-30"
@@ -22,10 +22,12 @@ keywords:
   - Lean 4
   - formal verification
 abstract: >-
-  Companion manuscript, Lean 4 formalization (v4.33.1 with Mathlib, verified with
-  leanchecker and the independent Rust kernel nanoda_bin), and 60-digit FLINT/SymPy
-  verification suite establishing under the Riemann Hypothesis that at least 85.492571%
-  of the nontrivial zeros of zeta(s) are distinct, proving sharpness via the exact
-  n-cycle parity-cliff bandwidth law and zero-duality-gap Strassen optimality, and
-  deriving zero-mollifier m >= k multiplicity-tail bounds from a single three-term
-  rational quartic window.
+  Assuming the Riemann Hypothesis (RH), we prove that at least 85.492571% of the
+  nontrivial zeros of the Riemann zeta function ζ(s) are distinct using a one-parameter
+  family of C¹ convex cubic minorants for Schur–Horn spectral majorization and a single
+  three-term even rational quartic window on [−1/2, 1/2], together with an exact n-cycle
+  parity-cliff bandwidth law, zero-duality-gap Strassen optimality, and zero-mollifier
+  multiplicity-tail bounds. All 27 algebraic, convexity, spectral majorization,
+  parity-cliff, Strassen-optimality, and exact polynomial-integral theorems are formally
+  verified in Lean 4 across five independent Lean kernels in three languages, accompanied
+  by a 60-digit FLINT/SymPy comparison suite.
