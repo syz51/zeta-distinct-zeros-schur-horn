@@ -76,13 +76,15 @@ jobs:
             lake env leanchecker-paranoid "$mod"
           done
 
-      - name: Kernel 5 — Bundled Lean v4.36.0 lean4lean (--fresh full closure replay)
-        working-directory: lean
+      - name: Kernel 5 — Build & run digama0/lean4lean (single-threaded --fresh full closure replay)
         run: |
           set -euo pipefail
-          export PATH="$(lean --print-prefix)/bin:$PATH"
-          which lean4lean
-          lake env lean4lean --fresh Solution
+          WORK_DIR="$(mktemp -d)"
+          git clone https://github.com/digama0/lean4lean.git "$WORK_DIR/lean4lean"
+          (cd "$WORK_DIR/lean4lean" && git checkout 23fd0341e823a332ce5df21a1897c8afcbf34471)
+          cp lean/lean-toolchain "$WORK_DIR/lean4lean/lean-toolchain"
+          (cd "$WORK_DIR/lean4lean" && lake build lean4lean)
+          (cd lean && lake env "$WORK_DIR/lean4lean/.lake/build/bin/lean4lean" --fresh Solution)
 
       - name: Export NDJSON proof closure & SHA-256 certificate for Kernels 3 & 4
         run: |
