@@ -67,8 +67,9 @@ jobs:
           AXIOM_OUT="$(lake env lean DistinctZeros/VerifyAxioms.lean)"
           printf '%s\n' "$AXIOM_OUT"
           printf '%s\n' "$AXIOM_OUT" | python3 -c 'import re, sys; out = sys.stdin.read(); allowed = {"propext", "Classical.choice", "Quot.sound"}; m = re.findall(r"\x27([^\x27]+)\x27 depends on axioms: \[([^\]]*)\]", out, re.S); assert len(m) == 16, f"expected 16, got {len(m)}"; bad = {k: sorted({a.strip() for a in v.split(",") if a.strip()} - allowed) for k, v in m}; bad = {k: v for k, v in bad.items() if v}; assert not bad, bad; print("AXIOM AUDIT OK: all 16 audited declarations use standard axioms only.")'
+          sudo prlimit --stack=unlimited --pid $$ || true
           ulimit -s unlimited || ulimit -s 65536 || true
-          for mod in DistinctZeros Solution Headline; do
+          for mod in DistinctZeros.Defs DistinctZeros.SpectralZeroBounds DistinctZeros.HermitianSpectral Solution Headline; do
             echo "=== leanchecker $mod ==="
             lake env leanchecker "$mod"
             echo "=== leanchecker-paranoid $mod ==="
