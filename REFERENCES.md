@@ -1,0 +1,27 @@
+# Primary-Source Bibliographic Audit Log (`REFERENCES.md`)
+
+Direct primary-source verification record for all citations in [`paper/references.bib`](paper/references.bib) and [`paper/zeta-distinct-zeros-schur-horn.tex`](paper/zeta-distinct-zeros-schur-horn.tex).
+
+## Primary Number Theory & Correlation Sources
+
+- **Montgomery (1973)** — H. L. Montgomery, *The pair correlation of zeros of the zeta function*, Proc. Sympos. Pure Math. 24 (1973), 181–193. Verified pair-correlation theorem under RH and simple-zero bound $\frac{2}{3}$.
+- **Conrey (1989)** — J. B. Conrey, *More than two fifths of the zeros of the Riemann zeta function are on the critical line*, J. Reine Angew. Math. 1989 (no. 399), 1–26 (`doi:10.1515/crll.1989.399.1`). Verified via Crossref (`volume=1989`, `issue=399`, `page=1-26`).
+- **Cheer & Goldston (1993)** — A. Y. Cheer and D. A. Goldston, *Simple zeros of the Riemann zeta-function*, Proc. Amer. Math. Soc. 118 (1993), no. 2, 365–372 (`doi:10.1090/S0002-9939-1993-1132849-0`). Verified RH simple-zero bound $0.6727$ and Crossref metadata.
+- **Hejhal (1994)** — D. A. Hejhal, *On the triple correlation of zeros of the zeta function*, Internat. Math. Res. Notices 1994, no. 7, pp. 293–302 (`doi:10.1155/S1073792894000334`). Verified dyadic triple-correlation theorem on $(T, 2T]$ and Crossref metadata.
+- **Rudnick & Sarnak (1996)** — Z. Rudnick and P. Sarnak, *Zeros of principal L-functions and random matrix theory*, Duke Math. J. 81 (1996), no. 2, 269–322 (`doi:10.1215/S0012-7094-96-08115-6`). Verified Theorem 1.1 support hypothesis $`\sum_{j=1}^n \lvert \xi_j \rvert < 2`$ and Crossref metadata.
+- **Conrey, Ghosh & Gonek (1998)** — J. B. Conrey, A. Ghosh, and S. M. Gonek, *Simple zeros of the Riemann zeta-function*, Proc. London Math. Soc. (3) 76 (1998), no. 3, 497–522 (`doi:10.1112/S0024611598000306`). Verified $\frac{19}{27}$ under RH + GLH and Crossref metadata.
+- **Bui & Heath-Brown (2013)** — H. M. Bui and D. R. Heath-Brown, *On simple zeros of the Riemann zeta-function*, Bull. London Math. Soc. 45 (2013), no. 5, 953–961 (`doi:10.1112/blms/bdt026`). Verified $\frac{19}{27}$ under RH alone and Crossref metadata.
+- **Carneiro, Chandee, Littmann & Milinovich (2017)** — E. Carneiro, V. Chandee, F. Littmann, and M. B. Milinovich, *Hilbert spaces and the pair correlation of zeros of the Riemann zeta-function*, J. Reine Angew. Math. 2017 (no. 725), 143–182 (`doi:10.1515/crelle-2014-0078`). Verified Corollary 14 bandlimited baseline $\mu_2^{\ast} = \frac{1}{2} + \frac{1}{\sqrt{2}}\cot(\frac{1}{\sqrt{2}})$ and Crossref metadata (`volume=2017`, `issue=725`, `page=143-182`).
+- **Chirre, Gonçalves & de Laat (2020)** — A. Chirre, F. Gonçalves, and D. de Laat, *Pair correlation estimates for the zeros of the zeta function via semidefinite programming*, Adv. Math. 361 (2020), 106926 (`doi:10.1016/j.aim.2019.106926`). Verified SDP simple-zero bound $0.6792$, distinct-zero bound $0.8477$ (Cor. 3), and $N^{\ast}/N \le 1.3208$.
+- **Alpöge & Furman (2026)** — L. Alpöge and R. Furman, *More than two thirds of the zeta zeros are simple and on the critical line*, `arXiv:2608.13637v2` (Aug. 2026). Verified latest arXiv version `v2`, exact title, and §7.3 fixed $t = \frac{1}{18}$ cubic Schur–Horn sketch.
+- **Knausgård (2026)** — K. M. Knausgård, *More than 83.9% of the zeros of the Riemann zeta function are distinct and more than 67.35% are simple and on the critical line*, `arXiv:2610.08965v1` (Oct. 2026). Verified latest arXiv version `v1`.
+- **Xu (2026)** — Y. Xu, *Simple zeros of the Riemann zeta-function: a local multiplicity test and long mixed moments*, `arXiv:2611.34546v3` (Dec. 2026). Verified latest arXiv version `v3` directly from TeX source: Theorem 1 ($0.7127406684$), Theorem 2 ($0.8536823046$), §1.2, Lemma 2.1, §6.6, and §7.3.
+- **Alpöge (2026)** — L. Alpöge, *Announcement of a proof of the Riemann Hypothesis*, `https://alpo.ge/remark.pdf` (Nov. 2026).
+
+## Classical Matrix, Convexity & Probability Attributions
+
+- **Cantelli (1910, 1928)** — F. P. Cantelli, *Intorno ad un teorema fondamentale della teoria del rischio*, Boll. Assoc. Attuari Ital. 24 (1910), 1–23; and *Sui confini della probabilità*, Atti del Congresso Internazionale dei Matematici (Bologna, 1928), Vol. 6, pp. 47–59. Attributed explicitly in Remark 6.2 and Table B for the one-sided Chebyshev inequality reproduced by optimizing $x_0 \in [1, k)$.
+- **Gini (1912)** — C. Gini, *Variabilità e mutabilità: Contributo allo studio delle distribuzioni e delle relazioni statistiche*, Tipografia di Paolo Cuppini, Bologna, 1912. Attributed explicitly in Lemma 3.1 and Table B for the mean-difference identity $\int_0^1 F(r)(1 - F(r))\,dr = \frac{1}{2}J_2(\psi)$.
+- **Schur (1923) & Horn (1954)** — I. Schur, *Über eine Klasse von Mittelbildungen mit Anwendungen auf die Determinantentheorie*, Sitzungsber. Berl. Math. Ges. 22 (1923), 9–20; A. Horn, *Doubly stochastic matrices and the diagonal of a rotation matrix*, Amer. J. Math. 76 (1954), no. 3, 620–630 (`doi:10.2307/2372705`, Crossref verified). Attributed explicitly in Propositions 2.1 and 6.1.
+- **Karamata (1932)** — J. Karamata, *Sur une inégalité relative aux fonctions convexes*, Publ. Math. Univ. Belgrade 1 (1932), 145–148. Attributed explicitly in Propositions 2.1 and 6.1.
+- **Strassen (1965)** — V. Strassen, *The existence of probability measures with given marginals*, Ann. Math. Statist. 36 (1965), no. 2, 423–439 (`doi:10.1214/aoms/1177700153`, Crossref verified). Attributed explicitly in Theorem 1.2(ii), Section 5, and Remark 6.2.

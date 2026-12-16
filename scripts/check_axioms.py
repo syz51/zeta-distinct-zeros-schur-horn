@@ -1,10 +1,14 @@
-"""Verify that:
+"""Offline local helper to verify that:
 1. `lean/comparator.json` strictly restricts `permitted_axioms` to the hardcoded standard
-   Lean 4 foundation `{propext, Classical.choice, Quot.sound}` and lists all 21 theorems.
+   Lean 4 foundation `{propext, Classical.choice, Quot.sound}` and lists all 7 Table-A theorems.
 2. Every theorem in `lean/comparator.json` has the **exact same kernel type and universe
    parameters** in `Statement` and `Solution` (checked directly via Lean's `importModules`).
-3. `#print axioms` on `Solution` (`DistinctZeros/VerifyAxioms.lean`) reports strictly
-   standard axioms for all 21 theorems.
+3. `#print axioms` on `Solution` & `Headline` (`DistinctZeros/VerifyAxioms.lean`) reports
+   strictly standard axioms for all 7 Table-A theorems (and the 3 Table-B prerequisites).
+
+Note: In GitHub Actions CI, this check is NOT part of the TCB — unmodified upstream
+`lake comparator`, `nanoda_bin`, `con-ron`, `con-leche`, `leanchecker`, `leanchecker-paranoid`,
+and `lean4lean` verify everything independently.
 """
 
 from __future__ import annotations
@@ -16,7 +20,7 @@ import sys
 from pathlib import Path
 
 HARDCODED_STANDARD_AXIOMS = {"propext", "Classical.choice", "Quot.sound"}
-EXPECTED_THEOREM_COUNT = 27
+EXPECTED_THEOREM_COUNT = 7
 
 
 def check_statement_solution_type_equality(lean_dir: Path, theorems: list[str]) -> int:
@@ -91,7 +95,7 @@ def main() -> int:
     if rc != 0:
         return rc
 
-    # 2. Strict #print axioms audit on Solution
+    # 2. Strict #print axioms audit on Solution & Headline
     proc = subprocess.run(
         ["lake", "env", "lean", "DistinctZeros/VerifyAxioms.lean"],
         cwd=lean_dir,
@@ -121,8 +125,8 @@ def main() -> int:
         return 1
 
     bad = {}
-    for name in expected_theorems:
-        extra = found[name] - HARDCODED_STANDARD_AXIOMS
+    for name, axioms in found.items():
+        extra = axioms - HARDCODED_STANDARD_AXIOMS
         if extra:
             bad[name] = sorted(extra)
 
@@ -131,7 +135,8 @@ def main() -> int:
         return 1
 
     print(
-        f"AXIOM AUDIT PASSED: all {len(expected_theorems)} theorems use only {sorted(HARDCODED_STANDARD_AXIOMS)}."
+        f"AXIOM AUDIT PASSED: all {len(expected_theorems)} comparator theorems "
+        f"({len(found)} total audited declarations) use only {sorted(HARDCODED_STANDARD_AXIOMS)}."
     )
     return 0
 

@@ -1,3 +1,8 @@
+/-
+Copyright (c) 2026 Yizhe Sun. All rights reserved.
+Released under MIT license as described in the file LICENSE.
+SPDX-License-Identifier: MIT
+-/
 import Mathlib.Algebra.BigOperators.Group.Finset.Basic
 import Mathlib.Analysis.Calculus.Deriv.Mul
 import Mathlib.Analysis.Calculus.Deriv.Pow
@@ -9,38 +14,29 @@ import DistinctZeros.Defs
 /-!
 # Extended Cubic Schur–Horn Distinct-Zero Bounds, Sharpness, and Multiplicity Tails
 
-Standalone Lean 4 formalization accompanying the note
+Standalone Lean 4 formalization accompanying the manuscript
 *A Sharpened Conditional Lower Bound on the Proportion of Distinct Zeros of ζ(s)
 via Extended Cubic Schur–Horn Majorization*.
 
-Certifies with zero `sorry` and standard axioms only
-(`propext`, `Classical.choice`, `Quot.sound`):
+Table-A public theorems proved in this file (exported in `Statement.lean` / `comparator.json`):
+- `quarticWindow_distinct_zeros_certificate` (Theorem 1.1 exact rational quartic certificate)
+- `cycle_l1_parity_cliff_upper` (Theorem 1.2(i) exact `n`-cycle `ℓ¹` upper bound)
+- `quarticWindow_multiplicity_tail_certificates` (Theorem 1.3 zero-mollifier tail certificates)
 
-1. **Part 1 (Extended Cubic Schur–Horn Distinct-Zero Inequality):**
-   `cubicMinorant_le_poly`, `cubicMinorant_convex`, `extended_cubic_integer_bound`,
-   `extended_cubic_schur_horn_distinct_zeros`, `schur_horn_cubicMinorant_bound`,
-   `schur_horn_distinct_zeros_from_doubly_stochastic`.
-2. **Part 2 (Exact-Rational Quartic Window & Direct `intervalIntegral` Moments):**
-   `quarticWindow_ge_lower`, `quarticWindow_integral_eq_one`, `gini_cubic_symmetry_identity`,
-   `quarticWindow_M2_exact` (`M₂ = 584322118 / 439962985`),
-   `quarticWindow_M3_exact` (`M₃ = 12050710340847 / 6114165602545`),
-   `quarticWindow_distinct_zeros_certificate` (`> 0.85492571` at `t = 1031 / 18000`).
-3. **Part 3 (Sharpness & Optimality: `n`-Cycle Parity Cliff & Strassen Zero Duality Gap):**
-   `cycle_l1_parity_cliff_upper`, `cycle_l1_parity_cliff_sharp`,
-   `strassen_cubic_primal_optimality`.
-4. **Part 4 (Zero-Mollifier `m ≥ k` Multiplicity-Tail Master Theorem & Quartic Certificates):**
-   `quadraticTangentMinorant_le_poly`, `quadraticTangentMinorant_convex`,
-   `schur_horn_quadraticTangentMinorant_bound`,
-   `schur_horn_multiplicity_tail_from_doubly_stochastic`,
-   `strassen_tail_primal_optimality`, `quarticWindow_multiplicity_tail_certificates`.
+Table-B known / classical prerequisite formalized for completeness (excluded from `comparator.json`):
+- `gini_cubic_symmetry_identity` (symmetry reduction pairing `x³ + (1 - x)³` with Gini 1912)
+
+Internal module lemmas (`schur_horn_distinct_zeros_from_doubly_stochastic`,
+`schur_horn_multiplicity_tail_from_doubly_stochastic`, `quarticWindow_M2_exact`,
+`quarticWindow_M3_exact`) feed `DistinctZeros/HermitianSpectral.lean`.
 -/
 
 namespace DistinctZeros
 
 /-! ## Part 1: Extended Cubic Schur–Horn Distinct-Zero Inequality -/
 
-/-- **Theorem 1a (Pointwise Minorant Property `φ_t(x) ≤ -a₂ x² + t x³` on `[0, ∞)`):** -/
-theorem cubicMinorant_le_poly {t x : ℝ} (ht : 0 < t) (hx : 0 ≤ x) :
+/-- Internal step: pointwise minorant property `φ_t(x) ≤ -a₂ x² + t x³` on `[0, ∞)`. -/
+private lemma cubicMinorant_le_poly {t x : ℝ} (ht : 0 < t) (hx : 0 ≤ x) :
     cubicMinorant t x ≤ -(5 * t - 1 / 6) * x ^ 2 + t * x ^ 3 := by
   unfold cubicMinorant
   split_ifs with h
@@ -53,9 +49,8 @@ theorem cubicMinorant_le_poly {t x : ℝ} (ht : 0 < t) (hx : 0 ≤ x) :
     linarith
   · exact le_rfl
 
-/-- **Theorem 1b (Exact Convexity of `φ_t` on `[0, ∞)` for `t ∈ [1/18, 1/6]`):**
-Proved cleanly via supporting tangent lines. -/
-theorem cubicMinorant_convex {t x y θ : ℝ}
+/-- Internal step: convexity of `φ_t` on `[0, ∞)` for `t ∈ [1/18, 1/6]` via supporting lines. -/
+private lemma cubicMinorant_convex {t x y θ : ℝ}
     (ht1 : 1 / 18 ≤ t) (_ht2 : t ≤ 1 / 6)
     (hx : 0 ≤ x) (hy : 0 ≤ y) (hθ0 : 0 ≤ θ) (hθ1 : θ ≤ 1) :
     cubicMinorant t (θ * x + (1 - θ) * y) ≤
@@ -81,7 +76,7 @@ theorem cubicMinorant_convex {t x y θ : ℝ}
   by_cases hz : z ≤ x0
   · have hφz : cubicMinorant t z = m * z := by
       unfold cubicMinorant
-      exact if_pos hz
+      exact ite_eq_left hz
     rw [hφz]
     have hmx : m * x ≤ cubicMinorant t x := hline_le x hx
     have hmy : m * y ≤ cubicMinorant t y := hline_le y hy
@@ -94,7 +89,7 @@ theorem cubicMinorant_convex {t x y θ : ℝ}
     set gpz : ℝ := -2 * a2 * z + 3 * t * z ^ 2
     have hφz : cubicMinorant t z = gz := by
       unfold cubicMinorant
-      exact if_neg (not_le.mpr hz)
+      exact ite_eq_right (not_le.mpr hz)
     have hsupp : ∀ u : ℝ, 0 ≤ u → gz + gpz * (u - z) ≤ cubicMinorant t u := by
       intro u hu
       have hpoly_supp : ∀ w : ℝ, x0 ≤ w → gz + gpz * (w - z) ≤ -a2 * w ^ 2 + t * w ^ 3 := by
@@ -141,11 +136,8 @@ theorem cubicMinorant_convex {t x y θ : ℝ}
     exact add_le_add (mul_le_mul_of_nonneg_left hux hθ0)
       (mul_le_mul_of_nonneg_left huy (sub_nonneg.mpr hθ1))
 
-/-- **Theorem 1c (Discrete Multiplicity Certificate, Tight at `m = 1, 2, 3`):**
-For every `t ∈ [1/18, 1/6]` and every integer multiplicity `m ≥ 1`,
-`a₁ m - φ_t(m) + c₁(t) 1_{m=1} ≤ 1`, where `a₁ = 5/6 - 6t`, `a₂ = 5t - 1/6`, and
-`c₁(t) = 1 - a₁ - a₂² / (4t)`. -/
-theorem extended_cubic_integer_bound {t : ℝ} (ht1 : 1 / 18 ≤ t) (ht2 : t ≤ 1 / 6)
+/-- Internal step: discrete multiplicity certificate `a₁ m - φ_t(m) + c₁(t) 1_{m=1} ≤ 1`. -/
+private lemma extended_cubic_integer_bound {t : ℝ} (ht1 : 1 / 18 ≤ t) (ht2 : t ≤ 1 / 6)
     (m : ℕ) (hm : 1 ≤ m) :
     (5 / 6 - 6 * t) * (m : ℝ) - cubicMinorant t (m : ℝ) +
         (if m = 1 then 1 - (5 / 6 - 6 * t) - (5 * t - 1 / 6) ^ 2 / (4 * t) else 0) ≤ 1 := by
@@ -160,7 +152,7 @@ theorem extended_cubic_integer_bound {t : ℝ} (ht1 : 1 / 18 ≤ t) (ht2 : t ≤
   · subst hm1
     simp only [Nat.cast_one, mul_one, ↓reduceIte]
     unfold cubicMinorant
-    rw [if_pos hx0_lo]
+    rw [ite_eq_left hx0_lo]
     ring_nf
     exact le_rfl
   · have hm2 : 2 ≤ m := by omega
@@ -196,11 +188,8 @@ theorem extended_cubic_integer_bound {t : ℝ} (ht1 : 1 / 18 ≤ t) (ht2 : t ≤
       mul_nonneg hprod_nonneg hlin_pos
     linarith
 
-/-- **Theorem 1d (Finite-Sum Extended Cubic Schur–Horn Distinct-Zero Lower Bound):**
-Given any finite set `s` of distinct zeros with multiplicities `m i ≥ 1` and trace moments
-`M₂, M₃` satisfying `∑ i ∈ s, φ_t(m i) ≤ -a₂ M₂ + t M₃`, the distinct-zero count satisfies
-`|s| ≥ a₁ (∑ m i) + a₂ M₂ - t M₃ + c₁(t) |{i ∈ s : m i = 1}|`. -/
-theorem extended_cubic_schur_horn_distinct_zeros {ι : Type*} (s : Finset ι) (m : ι → ℕ)
+/-- Internal step: finite-sum extended cubic distinct-zero lower bound. -/
+private lemma extended_cubic_schur_horn_distinct_zeros {ι : Type*} (s : Finset ι) (m : ι → ℕ)
     (hm : ∀ i ∈ s, 1 ≤ m i) {t M2 M3 : ℝ} (ht1 : 1 / 18 ≤ t) (ht2 : t ≤ 1 / 6)
     (hschur : ∑ i ∈ s, cubicMinorant t (m i : ℝ) ≤ -(5 * t - 1 / 6) * M2 + t * M3) :
     (5 / 6 - 6 * t) * (∑ i ∈ s, (m i : ℝ)) + (5 * t - 1 / 6) * M2 - t * M3 +
@@ -231,11 +220,8 @@ theorem extended_cubic_schur_horn_distinct_zeros {ι : Type*} (s : Finset ι) (m
   rw [hsplit, hterm1, hterm3] at hsum
   linarith
 
-/-- **Theorem 1e (Doubly-Stochastic Jensen / Schur–Horn Trace Inequality for `φ_t`):**
-For any finite doubly stochastic matrix `P : ι → κ → ℝ` connecting diagonal multiplicities
-`m_val i = ∑ j ∈ u, P i j * lam j` to nonnegative eigenvalues `lam j ≥ 0`, convexity of `φ_t`
-and `φ_t(x) ≤ -a₂ x² + t x³` prove `∑ φ_t(m_val i) ≤ -a₂ (∑ lam j²) + t (∑ lam j³)`. -/
-theorem schur_horn_cubicMinorant_bound {ι κ : Type*} (s : Finset ι) (u : Finset κ)
+/-- Internal step: doubly-stochastic Jensen / Karamata trace inequality for `φ_t`. -/
+private lemma schur_horn_cubicMinorant_bound {ι κ : Type*} (s : Finset ι) (u : Finset κ)
     (P : ι → κ → ℝ) (m_val : ι → ℝ) (lam : κ → ℝ) {t : ℝ}
     (ht1 : 1 / 18 ≤ t) (ht2 : t ≤ 1 / 6)
     (hP_nn : ∀ i ∈ s, ∀ j ∈ u, 0 ≤ P i j)
@@ -280,9 +266,9 @@ theorem schur_horn_cubicMinorant_bound {ι κ : Type*} (s : Finset ι) (u : Fins
     rw [Finset.sum_add_distrib, ← Finset.mul_sum, ← Finset.mul_sum]
   linarith
 
-/-- **Theorem 1f (End-to-End Schur–Horn Distinct-Zero Bound from Doubly Stochastic Decomposition):**
-Composes `schur_horn_cubicMinorant_bound` with `extended_cubic_schur_horn_distinct_zeros`. -/
-theorem schur_horn_distinct_zeros_from_doubly_stochastic {ι κ : Type*} (s : Finset ι) (u : Finset κ)
+/-- Internal module helper: doubly-stochastic distinct-zero bound feeding
+`hermitian_psd_distinct_zeros_bound` in `DistinctZeros/HermitianSpectral.lean`. -/
+lemma schur_horn_distinct_zeros_from_doubly_stochastic {ι κ : Type*} (s : Finset ι) (u : Finset κ)
     (P : ι → κ → ℝ) (m : ι → ℕ) (lam : κ → ℝ) {t : ℝ}
     (hm : ∀ i ∈ s, 1 ≤ m i) (ht1 : 1 / 18 ≤ t) (ht2 : t ≤ 1 / 6)
     (hP_nn : ∀ i ∈ s, ∀ j ∈ u, 0 ≤ P i j)
@@ -301,9 +287,8 @@ theorem schur_horn_distinct_zeros_from_doubly_stochastic {ι κ : Type*} (s : Fi
 
 /-! ## Part 2: Exact-Rational Quartic Window & Direct `intervalIntegral` Moments -/
 
-/-- **Theorem 2a (Strict Positivity of the Quartic Window on `[-1/2, 1/2]`):**
-`ψ(s) ≥ 843 / 1069 > 0` for all `s ∈ [-1/2, 1/2]`. -/
-theorem quarticWindow_ge_lower {s : ℝ} (hs1 : -(1 / 2 : ℝ) ≤ s) (hs2 : s ≤ 1 / 2) :
+/-- Internal step: strict positivity `ψ(s) ≥ 843 / 1069 > 0` on `[-1/2, 1/2]`. -/
+private lemma quarticWindow_ge_lower {s : ℝ} (hs1 : -(1 / 2 : ℝ) ≤ s) (hs2 : s ≤ 1 / 2) :
     (843 / 1069 : ℝ) ≤ quarticWindow s := by
   unfold quarticWindow
   have hu_nn : 0 ≤ s ^ 2 := sq_nonneg s
@@ -365,14 +350,16 @@ private lemma integral_quarticWindow_sq (a b : ℝ) :
   exact integral_eq_of_hasDerivAt_all (f := fun v => (quarticWindow v) ^ 2)
     (by unfold quarticWindow; fun_prop) hF
 
-/-- Exact normalization `∫_{-1/2}^{1/2} ψ(s) ds = 1`, certified directly by `intervalIntegral`. -/
-theorem quarticWindow_integral_eq_one :
+/-- Internal step: exact normalization `∫_{-1/2}^{1/2} ψ(s) ds = 1`. -/
+private lemma quarticWindow_integral_eq_one :
     ∫ s in (-(1 / 2 : ℝ))..(1 / 2 : ℝ), quarticWindow s = 1 := by
   rw [integral_quarticWindow]; norm_num
 
-/-- **Theorem 2b (General Gini Cubic Symmetry Identity):**
+/-- **Table B (Known / Classical Completeness — Gini 1912 Symmetry Reduction):**
 For any continuous function `F : ℝ → ℝ` satisfying `F (1 - r) = 1 - F r`,
-`4 ∫₀¹ F(r)³ dr + 6 ∫₀¹ F(r)(1 - F(r)) dr = 2`. -/
+`4 ∫₀¹ F(r)³ dr + 6 ∫₀¹ F(r)(1 - F(r)) dr = 2`. Paired with Gini's (1912) identity
+`∫₀¹ F(r)(1 - F(r)) dr = (1/2) J₂(ψ)`, this yields the three-point cancellation in Section 3.
+Formalized for completeness; excluded from Table A and `comparator.json`. -/
 theorem gini_cubic_symmetry_identity (F : ℝ → ℝ) (hF_cont : Continuous F)
     (hF_sym : ∀ r : ℝ, F (1 - r) = 1 - F r) :
     4 * (∫ r in (0 : ℝ)..1, F r ^ 3) + 6 * (∫ r in (0 : ℝ)..1, F r * (1 - F r)) = 2 := by
@@ -400,14 +387,146 @@ theorem gini_cubic_symmetry_identity (F : ℝ → ℝ) (hF_cont : Continuous F)
     norm_num
   linarith
 
-/-- **Theorem 2c (Exact Second-Moment Integral `M₂(ψ) = 584322118 / 439962985`):**
-Evaluates `I₂(ψ) + J₂(ψ)` directly via `intervalIntegral` with zero numerical quadrature. -/
-theorem quarticWindow_M2_exact :
-    (2 * ∫ s in (0 : ℝ)..(1 / 2 : ℝ), (quarticWindow s) ^ 2) +
-      (4 * ∫ u in (0 : ℝ)..(1 / 2 : ℝ), quarticWindow u *
-        (u * (∫ v in (0 : ℝ)..u, quarticWindow v) +
-          ∫ v in u..(1 / 2 : ℝ), v * quarticWindow v)) =
+/-- Elementary even-symmetry reduction `∫_{-a}^{a} f = 2 ∫_0^a f`. -/
+private lemma even_intervalIntegral_symm {f : ℝ → ℝ} (hf : Continuous f)
+    (heven : ∀ x, f (-x) = f x) (a : ℝ) :
+    ∫ s in (-a)..a, f s = 2 * ∫ s in (0 : ℝ)..a, f s := by
+  rw [← intervalIntegral.integral_add_adjacent_intervals
+    (hf.intervalIntegrable (-a) 0) (hf.intervalIntegrable 0 a)]
+  have hneg : ∫ s in (-a)..(0 : ℝ), f s = ∫ s in (0 : ℝ)..a, f s := by
+    have h1 := intervalIntegral.integral_comp_neg (f := f) (a := (0 : ℝ)) (b := a)
+    simp only [neg_zero, heven] at h1
+    exact h1.symm
+  linarith
+
+/-- Elementary even-quadrant reduction of the 2D pairwise-distance integral
+`∫_{-1/2}^{1/2} ∫_{-1/2}^{1/2} |u - v| f(u) g(v) dv du` to the nested 1D integral
+`4 ∫_0^{1/2} f(u) (u ∫_0^u g(v) dv + ∫_u^{1/2} v g(v) dv) du` for continuous even `f, g`. -/
+private lemma even_double_abs_diff_integral {f g : ℝ → ℝ}
+    (hf : Continuous f) (hg : Continuous g)
+    (hfe : ∀ x, f (-x) = f x) (hge : ∀ x, g (-x) = g x) :
+    ∫ u in (-(1 / 2 : ℝ))..(1 / 2 : ℝ),
+      ∫ v in (-(1 / 2 : ℝ))..(1 / 2 : ℝ), |u - v| * f u * g v =
+    4 * ∫ u in (0 : ℝ)..(1 / 2 : ℝ), f u *
+      (u * (∫ v in (0 : ℝ)..u, g v) + ∫ v in u..(1 / 2 : ℝ), v * g v) := by
+  let H : ℝ → ℝ := fun u => ∫ v in (-(1 / 2 : ℝ))..(1 / 2 : ℝ), |u - v| * g v
+  let R : ℝ → ℝ := fun u => 2 * (u * (∫ v in (0 : ℝ)..u, g v) + ∫ v in u..(1 / 2 : ℝ), v * g v)
+  have hfactor : ∀ u : ℝ,
+      (∫ v in (-(1 / 2 : ℝ))..(1 / 2 : ℝ), |u - v| * f u * g v) = f u * H u := by
+    intro u
+    have heq : (fun v : ℝ => |u - v| * f u * g v) = (fun v : ℝ => f u * (|u - v| * g v)) := by
+      funext v; ring
+    rw [heq, intervalIntegral.integral_const_mul]
+  have hHeven : ∀ u : ℝ, H (-u) = H u := by
+    intro u
+    dsimp only [H]
+    have h1 := intervalIntegral.integral_comp_neg
+      (f := fun v => |-u - v| * g v) (a := -(1 / 2 : ℝ)) (b := (1 / 2 : ℝ))
+    simp only [neg_neg, hge] at h1
+    have h2 : (fun v : ℝ => |-u - -v| * g v) = (fun v : ℝ => |u - v| * g v) := by
+      funext v
+      have : |-u - -v| = |u - v| := by
+        rw [show -u - -v = -(u - v) by ring, abs_neg]
+      rw [this]
+    rw [h2] at h1
+    exact h1.symm
+  have hH_pos : ∀ u : ℝ, 0 ≤ u → u ≤ 1 / 2 → H u = R u := by
+    intro u hu0 hu1
+    dsimp only [H, R]
+    have hc_sub : Continuous (fun v : ℝ => |u - v| * g v) :=
+      ((continuous_const.sub continuous_id).abs).mul hg
+    have hc_add : Continuous (fun v : ℝ => |u + v| * g v) :=
+      ((continuous_const.add continuous_id).abs).mul hg
+    rw [← intervalIntegral.integral_add_adjacent_intervals
+      (hc_sub.intervalIntegrable (-(1 / 2)) 0) (hc_sub.intervalIntegrable 0 (1 / 2))]
+    have hneg : ∫ v in (-(1 / 2 : ℝ))..(0 : ℝ), |u - v| * g v =
+        ∫ v in (0 : ℝ)..(1 / 2 : ℝ), |u + v| * g v := by
+      have h1 := intervalIntegral.integral_comp_neg
+        (f := fun v => |u - v| * g v) (a := (0 : ℝ)) (b := (1 / 2 : ℝ))
+      simp only [neg_zero, sub_neg_eq_add, hge] at h1
+      exact h1.symm
+    rw [hneg, ← intervalIntegral.integral_add
+      (hc_add.intervalIntegrable 0 (1 / 2)) (hc_sub.intervalIntegrable 0 (1 / 2))]
+    have hcomb : Continuous (fun v : ℝ => |u + v| * g v + |u - v| * g v) := hc_add.add hc_sub
+    rw [← intervalIntegral.integral_add_adjacent_intervals
+      (hcomb.intervalIntegrable 0 u) (hcomb.intervalIntegrable u (1 / 2))]
+    have hpart1 : ∫ v in (0 : ℝ)..u, (|u + v| * g v + |u - v| * g v) =
+        2 * u * ∫ v in (0 : ℝ)..u, g v := by
+      rw [← intervalIntegral.integral_const_mul]
+      refine intervalIntegral.integral_congr fun v hv => ?_
+      rw [Set.uIcc_of_le hu0] at hv
+      have hv0 : 0 ≤ v := hv.1
+      have hvu : v ≤ u := hv.2
+      rw [abs_of_nonneg (by linarith), abs_of_nonneg (by linarith)]
+      ring
+    have hpart2 : ∫ v in u..(1 / 2 : ℝ), (|u + v| * g v + |u - v| * g v) =
+        2 * ∫ v in u..(1 / 2 : ℝ), v * g v := by
+      rw [← intervalIntegral.integral_const_mul]
+      refine intervalIntegral.integral_congr fun v hv => ?_
+      rw [Set.uIcc_of_le hu1] at hv
+      have huv : u ≤ v := hv.1
+      rw [abs_of_nonneg (by linarith), abs_of_nonpos (by linarith)]
+      ring
+    rw [hpart1, hpart2]; ring
+  have hR_cont : Continuous R := by
+    have h1 : Continuous (fun u : ℝ => ∫ v in (0 : ℝ)..u, g v) :=
+      intervalIntegral.continuous_primitive (fun a b => hg.intervalIntegrable a b) 0
+    have h2 : Continuous (fun u : ℝ => ∫ v in u..(1 / 2 : ℝ), v * g v) := by
+      have h2' : Continuous (fun u : ℝ => ∫ v in (1 / 2 : ℝ)..u, v * g v) :=
+        intervalIntegral.continuous_primitive
+          (fun a b => (continuous_id.mul hg).intervalIntegrable a b) (1 / 2)
+      have heq : (fun u : ℝ => ∫ v in u..(1 / 2 : ℝ), v * g v) =
+          fun u => -(∫ v in (1 / 2 : ℝ)..u, v * g v) := by
+        funext u; exact intervalIntegral.integral_symm (1 / 2) u
+      rw [heq]; exact h2'.neg
+    dsimp only [R]
+    exact continuous_const.mul ((continuous_id.mul h1).add h2)
+  have hH_eq_abs : ∀ u ∈ Set.Icc (-(1 / 2 : ℝ)) (1 / 2 : ℝ), H u = R |u| := by
+    intro u hu
+    rcases le_total 0 u with hu0 | hu0
+    · rw [abs_of_nonneg hu0]; exact hH_pos u hu0 hu.2
+    · rw [abs_of_nonpos hu0, ← hHeven u]; exact hH_pos (-u) (by linarith) (by linarith [hu.1])
+  have hH_contOn : ContinuousOn (fun u => f u * H u) (Set.Icc (-(1 / 2 : ℝ)) (1 / 2 : ℝ)) := by
+    refine (hf.mul (hR_cont.comp continuous_abs)).continuousOn.congr fun u hu => ?_
+    rw [hH_eq_abs u hu]; rfl
+  have hH_int_neg : IntervalIntegrable (fun u => f u * H u) MeasureTheory.volume (-(1 / 2 : ℝ)) 0 := by
+    refine (hH_contOn.mono ?_).intervalIntegrable_of_Icc (by norm_num)
+    intro x hx; exact ⟨hx.1, hx.2.trans (by norm_num)⟩
+  have hH_int_pos : IntervalIntegrable (fun u => f u * H u) MeasureTheory.volume 0 (1 / 2 : ℝ) := by
+    refine (hH_contOn.mono ?_).intervalIntegrable_of_Icc (by norm_num)
+    intro x hx; exact ⟨(by norm_num : -(1 / 2 : ℝ) ≤ 0).trans hx.1, hx.2⟩
+  simp_rw [hfactor]
+  rw [← intervalIntegral.integral_add_adjacent_intervals hH_int_neg hH_int_pos]
+  have hneg_outer : ∫ u in (-(1 / 2 : ℝ))..(0 : ℝ), f u * H u =
+      ∫ u in (0 : ℝ)..(1 / 2 : ℝ), f u * H u := by
+    have h1 := intervalIntegral.integral_comp_neg
+      (f := fun u => f u * H u) (a := (0 : ℝ)) (b := (1 / 2 : ℝ))
+    simp only [neg_zero, hfe, hHeven] at h1
+    exact h1.symm
+  rw [hneg_outer]
+  have hpos_outer : ∫ u in (0 : ℝ)..(1 / 2 : ℝ), f u * H u =
+      2 * ∫ u in (0 : ℝ)..(1 / 2 : ℝ), f u *
+        (u * (∫ v in (0 : ℝ)..u, g v) + ∫ v in u..(1 / 2 : ℝ), v * g v) := by
+    rw [← intervalIntegral.integral_const_mul]
+    refine intervalIntegral.integral_congr fun u hu => ?_
+    rw [Set.uIcc_of_le (by norm_num : (0 : ℝ) ≤ 1 / 2)] at hu
+    rw [hH_pos u hu.1 hu.2]
+    dsimp only [R]; ring
+  rw [hpos_outer]; ring
+
+private lemma quarticWindow_even (x : ℝ) : quarticWindow (-x) = quarticWindow x := by
+  unfold quarticWindow; ring
+
+/-- Internal module helper: exact second-moment 2D integral `M₂(ψ) = 584322118 / 439962985`. -/
+lemma quarticWindow_M2_exact :
+    (∫ s in (-(1 / 2 : ℝ))..(1 / 2 : ℝ), (quarticWindow s) ^ 2) +
+      (∫ u in (-(1 / 2 : ℝ))..(1 / 2 : ℝ),
+        ∫ v in (-(1 / 2 : ℝ))..(1 / 2 : ℝ), |u - v| * quarticWindow u * quarticWindow v) =
       (584322118 / 439962985 : ℝ) := by
+  have hcont_w : Continuous quarticWindow := by unfold quarticWindow; fun_prop
+  rw [even_intervalIntegral_symm (f := fun s => (quarticWindow s) ^ 2)
+      (by fun_prop) (fun x => by rw [quarticWindow_even]) (1 / 2),
+    even_double_abs_diff_integral hcont_w hcont_w quarticWindow_even quarticWindow_even]
   have hI2 : ∫ s in (0 : ℝ)..(1 / 2 : ℝ), (quarticWindow s) ^ 2 = 40423863 / 79993270 := by
     rw [integral_quarticWindow_sq]; norm_num
   have hA1 : ∀ u : ℝ, ∫ v in (0 : ℝ)..u, quarticWindow v =
@@ -462,14 +581,17 @@ theorem quarticWindow_M2_exact :
     dsimp only [F]; norm_num
   rw [hI2, hJ2]; norm_num
 
-/-- **Theorem 2d (Exact Third-Moment Integral `M₃(ψ) = 12050710340847 / 6114165602545`):**
-Evaluates `I₃(ψ) + 3 J₃(ψ)` directly via `intervalIntegral` with zero numerical quadrature. -/
-theorem quarticWindow_M3_exact :
-    (2 * ∫ s in (0 : ℝ)..(1 / 2 : ℝ), (quarticWindow s) ^ 3) +
-      3 * (4 * ∫ u in (0 : ℝ)..(1 / 2 : ℝ), quarticWindow u *
-        (u * (∫ v in (0 : ℝ)..u, (quarticWindow v) ^ 2) +
-          ∫ v in u..(1 / 2 : ℝ), v * (quarticWindow v) ^ 2)) =
+/-- Internal module helper: exact third-moment 2D integral `M₃(ψ) = 12050710340847 / 6114165602545`. -/
+lemma quarticWindow_M3_exact :
+    (∫ s in (-(1 / 2 : ℝ))..(1 / 2 : ℝ), (quarticWindow s) ^ 3) +
+      3 * (∫ u in (-(1 / 2 : ℝ))..(1 / 2 : ℝ),
+        ∫ v in (-(1 / 2 : ℝ))..(1 / 2 : ℝ), |u - v| * quarticWindow u * (quarticWindow v) ^ 2) =
       (12050710340847 / 6114165602545 : ℝ) := by
+  have hcont_w : Continuous quarticWindow := by unfold quarticWindow; fun_prop
+  rw [even_intervalIntegral_symm (f := fun s => (quarticWindow s) ^ 3)
+      (by fun_prop) (fun x => by rw [quarticWindow_even]) (1 / 2),
+    even_double_abs_diff_integral (f := quarticWindow) (g := fun v => (quarticWindow v) ^ 2)
+      hcont_w (by fun_prop) quarticWindow_even (fun x => by rw [quarticWindow_even])]
   have hI3 : ∫ s in (0 : ℝ)..(1 / 2 : ℝ), (quarticWindow s) ^ 3 =
       1261366809561 / 2445666241018 := by
     let F : ℝ → ℝ := fun s =>
@@ -564,26 +686,31 @@ theorem quarticWindow_M3_exact :
     dsimp only [F]; norm_num
   rw [hI3, hJ3]; norm_num
 
-/-- **Theorem 2e (End-to-End Exact-Rational Distinct-Zero Certificate `> 0.85492571`):**
-Evaluates the extended cubic Schur–Horn functional at `t = 1031 / 18000` with Xu's
-`p₁ = 7127406684 / 10^10` and the exact kernel-certified `intervalIntegral` moments
-`M₂(ψ)` and `M₃(ψ)` of `quarticWindow`. -/
+/-- **Table A (Theorem 1.1 Exact-Rational Quartic Window Certificate):**
+Certifies admissibility (`ψ(s) ≥ 843 / 1069` on `[-1/2, 1/2]` and `∫_{-1/2}^{1/2} ψ = 1`),
+exact `intervalIntegral` moments `M₂(ψ) = 584322118 / 439962985` and
+`M₃(ψ) = 12050710340847 / 6114165602545`, and the headline lower bound `> 0.85492571`
+at `t = 1031 / 18000` with Xu's `p₁ = 7127406684 / 10^10`. -/
 theorem quarticWindow_distinct_zeros_certificate :
+    (∀ s : ℝ, -(1 / 2 : ℝ) ≤ s → s ≤ 1 / 2 → (843 / 1069 : ℝ) ≤ quarticWindow s) ∧
+    (∫ s in (-(1 / 2 : ℝ))..(1 / 2 : ℝ), quarticWindow s = 1) ∧
     let t : ℝ := 1031 / 18000
     let a1 : ℝ := 5 / 6 - 6 * t
     let a2 : ℝ := 5 * t - 1 / 6
     let c1 : ℝ := 1 - a1 - a2 ^ 2 / (4 * t)
     let p1 : ℝ := 7127406684 / 10000000000
-    let M2 : ℝ := (2 * ∫ s in (0 : ℝ)..(1 / 2 : ℝ), (quarticWindow s) ^ 2) +
-      (4 * ∫ u in (0 : ℝ)..(1 / 2 : ℝ), quarticWindow u *
-        (u * (∫ v in (0 : ℝ)..u, quarticWindow v) +
-          ∫ v in u..(1 / 2 : ℝ), v * quarticWindow v))
-    let M3 : ℝ := (2 * ∫ s in (0 : ℝ)..(1 / 2 : ℝ), (quarticWindow s) ^ 3) +
-      3 * (4 * ∫ u in (0 : ℝ)..(1 / 2 : ℝ), quarticWindow u *
-        (u * (∫ v in (0 : ℝ)..u, (quarticWindow v) ^ 2) +
-          ∫ v in u..(1 / 2 : ℝ), v * (quarticWindow v) ^ 2))
+    let M2 : ℝ := (∫ s in (-(1 / 2 : ℝ))..(1 / 2 : ℝ), (quarticWindow s) ^ 2) +
+      (∫ u in (-(1 / 2 : ℝ))..(1 / 2 : ℝ),
+        ∫ v in (-(1 / 2 : ℝ))..(1 / 2 : ℝ), |u - v| * quarticWindow u * quarticWindow v)
+    let M3 : ℝ := (∫ s in (-(1 / 2 : ℝ))..(1 / 2 : ℝ), (quarticWindow s) ^ 3) +
+      3 * (∫ u in (-(1 / 2 : ℝ))..(1 / 2 : ℝ),
+        ∫ v in (-(1 / 2 : ℝ))..(1 / 2 : ℝ), |u - v| * quarticWindow u * (quarticWindow v) ^ 2)
+    M2 = (584322118 / 439962985 : ℝ) ∧
+    M3 = (12050710340847 / 6114165602545 : ℝ) ∧
     (85492571 / 100000000 : ℝ) < a1 + a2 * M2 - t * M3 + c1 * p1 := by
+  refine ⟨fun _ hs1 hs2 => quarticWindow_ge_lower hs1 hs2, quarticWindow_integral_eq_one, ?_⟩
   dsimp only
+  refine ⟨quarticWindow_M2_exact, quarticWindow_M3_exact, ?_⟩
   rw [quarticWindow_M2_exact, quarticWindow_M3_exact]
   norm_num
 
@@ -710,7 +837,7 @@ private lemma cycleL1Aux_le_odd (a : ℝ) (x₀ : ℝ) (hx₀ : |x₀| ≤ a) :
       push_cast
       linarith
 
-/-- **Theorem 3a (Exact `n`-Cycle Parity-Cliff Upper Bound):**
+/-- **Table A (Theorem 1.2(i) Exact `n`-Cycle Parity-Cliff Upper Bound):**
 For every list `xs` of length `n` with entries in `[-a, a]`, `cycleL1 xs ≤ 4 * ⌊n/2⌋ * a`.
 Inside Rudnick–Sarnak's `∑ |ξ_j| < 2` support zone this forces `a ≤ 1 / (2 ⌊n/2⌋)`. -/
 theorem cycle_l1_parity_cliff_upper {a : ℝ} (xs : List ℝ)
@@ -739,48 +866,10 @@ theorem cycle_l1_parity_cliff_upper {a : ℝ} (xs : List ℝ)
       simp only [cycleL1, sub_self, abs_zero, zero_add] at hodd ⊢
       exact hodd
 
-/-- **Theorem 3b (Sharpness of the Parity Cliff at `n = 3` and `n = 4`):**
-Alternating `[-a, a, -a]` achieves `4a` at `n = 3` and `[-a, a, -a, a]` achieves `8a` at `n = 4`,
-confirming that `n = 3` is the unique free bandwidth upgrade (`a ≤ 1/2`) while `n = 4` collapses
-to `a ≤ 1/4`. -/
-theorem cycle_l1_parity_cliff_sharp {a : ℝ} (ha : 0 ≤ a) :
-    cycleL1 [-a, a, -a] = 4 * a ∧ cycleL1 [-a, a, -a, a] = 8 * a := by
-  have h2a : |-a - a| = 2 * a := by
-    rw [show -a - a = -(2 * a) by ring, abs_neg, abs_of_nonneg (by linarith)]
-  have h2a' : |a - -a| = 2 * a := by
-    rw [show a - -a = 2 * a by ring, abs_of_nonneg (by linarith)]
-  constructor
-  · simp only [cycleL1, cycleL1Aux, sub_self, abs_zero]
-    rw [h2a, h2a']; ring
-  · simp only [cycleL1, cycleL1Aux]
-    rw [h2a, h2a']; ring
-
-/-- **Theorem 3c (Zero-Duality-Gap Strassen Primal Optimality for Distinct Zeros):**
-For any `t ∈ [1/18, 1/6]` (`x₀ = (5t - 1/6) / (2t)`), any 3-point multiplicity weights
-`(ν₁, ν₂, ν₃)` paired with the 4-point eigenvalue spectrum `{0, x₀, 2, 3}` carrying masses
-`(ν₁ (1 - 1/x₀), ν₁ / x₀, ν₂, ν₃)` attains exact equality in the extended cubic Schur–Horn
-distinct-zero bound, proving zero duality gap against the full Strassen majorization LP. -/
-theorem strassen_cubic_primal_optimality {t ν₁ ν₂ ν₃ : ℝ}
-    (ht1 : 1 / 18 ≤ t) (_ht2 : t ≤ 1 / 6) :
-    let a₁ : ℝ := 5 / 6 - 6 * t
-    let a₂ : ℝ := 5 * t - 1 / 6
-    let x₀ : ℝ := a₂ / (2 * t)
-    let c₁ : ℝ := 1 - a₁ - a₂ ^ 2 / (4 * t)
-    let N : ℝ := ν₁ + 2 * ν₂ + 3 * ν₃
-    let M₂ : ℝ := (ν₁ / x₀) * x₀ ^ 2 + ν₂ * (2 : ℝ) ^ 2 + ν₃ * (3 : ℝ) ^ 2
-    let M₃ : ℝ := (ν₁ / x₀) * x₀ ^ 3 + ν₂ * (2 : ℝ) ^ 3 + ν₃ * (3 : ℝ) ^ 3
-    a₁ * N + a₂ * M₂ - t * M₃ + c₁ * ν₁ = ν₁ + ν₂ + ν₃ := by
-  have ht : t ≠ 0 := by linarith
-  have ha2 : 5 * t - 1 / 6 ≠ 0 := by linarith
-  dsimp only
-  field_simp [ht, ha2]
-  ring
-
 /-! ## Part 4: Zero-Mollifier `m ≥ k` Multiplicity-Tail Master Theorem & Quartic Certificates -/
 
-/-- **Theorem 4a (Pointwise Polynomial Majorization of `Φ_{x₀}` on `[0, ∞)`):**
-`Φ_{x₀}(x) ≤ x₀² x - 2 x₀ x² + x³` for all `x ≥ 0`. -/
-theorem quadraticTangentMinorant_le_poly {x₀ x : ℝ} (hx : 0 ≤ x) :
+/-- Internal step: pointwise polynomial majorization `Φ_{x₀}(x) ≤ x₀² x - 2 x₀ x² + x³` on `[0, ∞)`. -/
+private lemma quadraticTangentMinorant_le_poly {x₀ x : ℝ} (hx : 0 ≤ x) :
     quadraticTangentMinorant x₀ x ≤ x₀ ^ 2 * x - 2 * x₀ * x ^ 2 + x ^ 3 := by
   unfold quadraticTangentMinorant
   split_ifs
@@ -788,21 +877,21 @@ theorem quadraticTangentMinorant_le_poly {x₀ x : ℝ} (hx : 0 ≤ x) :
     rw [this]; positivity
   · linarith [show x * (x - x₀) ^ 2 = x₀ ^ 2 * x - 2 * x₀ * x ^ 2 + x ^ 3 by ring]
 
-/-- **Theorem 4b (Exact Convexity of `Φ_{x₀}` on `[0, ∞)` for `x₀ ≥ 0`):** -/
-theorem quadraticTangentMinorant_convex {x₀ x y θ : ℝ}
+/-- Internal step: convexity of `Φ_{x₀}` on `[0, ∞)` for `x₀ ≥ 0`. -/
+private lemma quadraticTangentMinorant_convex {x₀ x y θ : ℝ}
     (hx₀ : 0 ≤ x₀) (hx : 0 ≤ x) (hy : 0 ≤ y) (hθ0 : 0 ≤ θ) (hθ1 : θ ≤ 1) :
     quadraticTangentMinorant x₀ (θ * x + (1 - θ) * y) ≤
       θ * quadraticTangentMinorant x₀ x + (1 - θ) * quadraticTangentMinorant x₀ y := by
   set z : ℝ := θ * x + (1 - θ) * y
   unfold quadraticTangentMinorant
   by_cases hz : z ≤ x₀
-  · rw [if_pos hz]
+  · rw [ite_eq_left hz]
     have h1 : 0 ≤ if x ≤ x₀ then (0 : ℝ) else x * (x - x₀) ^ 2 := by
       split_ifs <;> positivity
     have h2 : 0 ≤ if y ≤ x₀ then (0 : ℝ) else y * (y - x₀) ^ 2 := by
       split_ifs <;> positivity
     nlinarith
-  · rw [if_neg hz]
+  · rw [ite_eq_right hz]
     push Not at hz
     have htan : ∀ u : ℝ, 0 ≤ u →
         z * (z - x₀) ^ 2 + (z - x₀) * (3 * z - x₀) * (u - z) ≤
@@ -826,11 +915,8 @@ theorem quadraticTangentMinorant_convex {x₀ x y θ : ℝ}
     have hcomb : θ * (x - z) + (1 - θ) * (y - z) = 0 := by dsimp [z]; ring
     nlinarith
 
-/-- **Theorem 4c (Doubly-Stochastic Jensen / Schur–Horn Trace Inequality for `Φ_{x₀}`):**
-For any doubly stochastic matrix `P` relating `m_val i = ∑ j ∈ u, P i j * lam j` to nonnegative
-eigenvalues `lam j ≥ 0` and any `x₀ ≥ 0`,
-`∑ Φ_{x₀}(m_val i) ≤ x₀² (∑ lam j) - 2 x₀ (∑ lam j²) + (∑ lam j³)`. -/
-theorem schur_horn_quadraticTangentMinorant_bound {ι κ : Type*} (s : Finset ι) (u : Finset κ)
+/-- Internal step: doubly-stochastic Jensen / Karamata trace inequality for `Φ_{x₀}`. -/
+private lemma schur_horn_quadraticTangentMinorant_bound {ι κ : Type*} (s : Finset ι) (u : Finset κ)
     (P : ι → κ → ℝ) (m_val : ι → ℝ) (lam : κ → ℝ) {x₀ : ℝ}
     (hx₀ : 0 ≤ x₀)
     (hP_nn : ∀ i ∈ s, ∀ j ∈ u, 0 ≤ P i j)
@@ -875,11 +961,9 @@ theorem schur_horn_quadraticTangentMinorant_bound {ι κ : Type*} (s : Finset ι
     simp only [Finset.sum_add_distrib, Finset.sum_sub_distrib, ← Finset.mul_sum]
   linarith
 
-/-- **Theorem 4d (End-to-End Doubly-Stochastic `m ≥ k` Multiplicity-Tail Master Theorem):**
-For any finite doubly stochastic eigenvalue decomposition `m i = ∑ j ∈ u, P i j * lam j` with
-`lam j ≥ 0`, every integer `k ≥ 2`, and every `x₀ ∈ [1, k)`,
-`(k - x₀)² ∑_{m_i ≥ k} m_i ≤ x₀² (∑ m_i) - 2 x₀ (∑ lam j²) + (∑ lam j³)`. -/
-theorem schur_horn_multiplicity_tail_from_doubly_stochastic {ι κ : Type*} (s : Finset ι)
+/-- Internal module helper: doubly-stochastic `m ≥ k` multiplicity-tail bound feeding
+`hermitian_psd_multiplicity_tail_bound` in `DistinctZeros/HermitianSpectral.lean`. -/
+lemma schur_horn_multiplicity_tail_from_doubly_stochastic {ι κ : Type*} (s : Finset ι)
     (u : Finset κ) (P : ι → κ → ℝ) (m : ι → ℕ) (lam : κ → ℝ) (x₀ : ℝ) (k : ℕ)
     (hx₀_lo : 1 ≤ x₀) (hx₀_hi : x₀ < (k : ℝ))
     (hP_nn : ∀ i ∈ s, ∀ j ∈ u, 0 ≤ P i j)
@@ -911,7 +995,7 @@ theorem schur_horn_multiplicity_tail_from_doubly_stochastic {ι κ : Type*} (s :
         have hkm : (k : ℝ) ≤ (m i : ℝ) := by exact_mod_cast (Finset.mem_filter.mp hi).2
         have hgt : ¬ ((m i : ℝ) ≤ x₀) := by linarith
         unfold quadraticTangentMinorant
-        rw [if_neg hgt]
+        rw [ite_eq_right hgt]
         have hsq : ((k : ℝ) - x₀) ^ 2 ≤ ((m i : ℝ) - x₀) ^ 2 := by nlinarith
         nlinarith [Nat.cast_nonneg (α := ℝ) (m i)]
       _ ≤ ∑ i ∈ s, quadraticTangentMinorant x₀ (m i : ℝ) := by
@@ -926,36 +1010,19 @@ theorem schur_horn_multiplicity_tail_from_doubly_stochastic {ι κ : Type*} (s :
   rw [← hN] at hSH
   linarith
 
-/-- **Theorem 4e (Zero-Duality-Gap Strassen Primal Optimality for `m ≥ k` Tails):**
-For any `k ≥ 2`, `x₀ ∈ [1, k)`, and 2-point multiplicity weights `(ν₁, ν_k)` paired with the
-3-point eigenvalue spectrum `{0, x₀, k}` carrying masses `(ν₁ (1 - 1/x₀), ν₁ / x₀, ν_k)`,
-exact equality holds in the multiplicity-tail master inequality. -/
-theorem strassen_tail_primal_optimality {x₀ ν₁ ν_k : ℝ} {k : ℕ}
-    (hx₀ : 0 < x₀) :
-    let N : ℝ := ν₁ + (k : ℝ) * ν_k
-    let M₂ : ℝ := (ν₁ / x₀) * x₀ ^ 2 + ν_k * (k : ℝ) ^ 2
-    let M₃ : ℝ := (ν₁ / x₀) * x₀ ^ 3 + ν_k * (k : ℝ) ^ 3
-    ((k : ℝ) - x₀) ^ 2 * ((k : ℝ) * ν_k) = x₀ ^ 2 * N - 2 * x₀ * M₂ + M₃ := by
-  have hx₀_ne : x₀ ≠ 0 := ne_of_gt hx₀
-  dsimp only
-  field_simp [hx₀_ne]
-  ring
-
-/-- **Theorem 4f (Exact `intervalIntegral` Zero-Mollifier Multiplicity-Tail Certificates):**
+/-- **Table A (Theorem 1.3 Exact `intervalIntegral` Zero-Mollifier Multiplicity-Tail Certificates):**
 Evaluates the multiplicity-tail bound on the exact kernel-certified `intervalIntegral` moments
 `M₂(ψ)` and `M₃(ψ)` of `quarticWindow`, proving simultaneously with zero mollifiers:
 1. Pure `n = 3` simple zeros (`k = 2, x₀ = 51/50`): `1 - h₂ > 0.685556`;
 2. `m ≥ 3` zeros (`k = 3, x₀ = 301/250`): `h₃ < 0.068967` and `h₃ / 3 < 0.022989`;
 3. `m ≥ 4` zeros (`k = 4, x₀ = 1251/1000`): `h₄ < 0.028187` and `h₄ / 4 < 0.007047`. -/
 theorem quarticWindow_multiplicity_tail_certificates :
-    let M2 : ℝ := (2 * ∫ s in (0 : ℝ)..(1 / 2 : ℝ), (quarticWindow s) ^ 2) +
-      (4 * ∫ u in (0 : ℝ)..(1 / 2 : ℝ), quarticWindow u *
-        (u * (∫ v in (0 : ℝ)..u, quarticWindow v) +
-          ∫ v in u..(1 / 2 : ℝ), v * quarticWindow v))
-    let M3 : ℝ := (2 * ∫ s in (0 : ℝ)..(1 / 2 : ℝ), (quarticWindow s) ^ 3) +
-      3 * (4 * ∫ u in (0 : ℝ)..(1 / 2 : ℝ), quarticWindow u *
-        (u * (∫ v in (0 : ℝ)..u, (quarticWindow v) ^ 2) +
-          ∫ v in u..(1 / 2 : ℝ), v * (quarticWindow v) ^ 2))
+    let M2 : ℝ := (∫ s in (-(1 / 2 : ℝ))..(1 / 2 : ℝ), (quarticWindow s) ^ 2) +
+      (∫ u in (-(1 / 2 : ℝ))..(1 / 2 : ℝ),
+        ∫ v in (-(1 / 2 : ℝ))..(1 / 2 : ℝ), |u - v| * quarticWindow u * quarticWindow v)
+    let M3 : ℝ := (∫ s in (-(1 / 2 : ℝ))..(1 / 2 : ℝ), (quarticWindow s) ^ 3) +
+      3 * (∫ u in (-(1 / 2 : ℝ))..(1 / 2 : ℝ),
+        ∫ v in (-(1 / 2 : ℝ))..(1 / 2 : ℝ), |u - v| * quarticWindow u * (quarticWindow v) ^ 2)
     let x2 : ℝ := 51 / 50
     let h2 : ℝ := (x2 ^ 2 - 2 * x2 * M2 + M3) / (2 - x2) ^ 2
     let x3 : ℝ := 301 / 250
@@ -1010,8 +1077,8 @@ example :
   · intro i _
     fin_cases i <;> simp [P, Fin.sum_univ_three] <;> norm_num
 
-/-- Witness 2: Non-vacuity of Part 2 (`quarticWindow` positivity, normalization, Gini symmetry,
-distinct-zero certificate `> 0.85492571`, and multiplicity-tail certificates). -/
+/-- Witness 2: Non-vacuity of Part 2 (`quarticWindow` certificate, Gini symmetry, and
+multiplicity-tail certificates). -/
 example :
     ((843 / 1069 : ℝ) ≤ quarticWindow (1 / 2)) ∧
     (∫ s in (-(1 / 2 : ℝ))..(1 / 2 : ℝ), quarticWindow s = 1) ∧
@@ -1021,23 +1088,19 @@ example :
      let a2 : ℝ := 5 * t - 1 / 6
      let c1 : ℝ := 1 - a1 - a2 ^ 2 / (4 * t)
      let p1 : ℝ := 7127406684 / 10000000000
-     let M2 : ℝ := (2 * ∫ s in (0 : ℝ)..(1 / 2 : ℝ), (quarticWindow s) ^ 2) +
-       (4 * ∫ u in (0 : ℝ)..(1 / 2 : ℝ), quarticWindow u *
-         (u * (∫ v in (0 : ℝ)..u, quarticWindow v) +
-           ∫ v in u..(1 / 2 : ℝ), v * quarticWindow v))
-     let M3 : ℝ := (2 * ∫ s in (0 : ℝ)..(1 / 2 : ℝ), (quarticWindow s) ^ 3) +
-       3 * (4 * ∫ u in (0 : ℝ)..(1 / 2 : ℝ), quarticWindow u *
-         (u * (∫ v in (0 : ℝ)..u, (quarticWindow v) ^ 2) +
-           ∫ v in u..(1 / 2 : ℝ), v * (quarticWindow v) ^ 2))
+     let M2 : ℝ := (∫ s in (-(1 / 2 : ℝ))..(1 / 2 : ℝ), (quarticWindow s) ^ 2) +
+       (∫ u in (-(1 / 2 : ℝ))..(1 / 2 : ℝ),
+         ∫ v in (-(1 / 2 : ℝ))..(1 / 2 : ℝ), |u - v| * quarticWindow u * quarticWindow v)
+     let M3 : ℝ := (∫ s in (-(1 / 2 : ℝ))..(1 / 2 : ℝ), (quarticWindow s) ^ 3) +
+       3 * (∫ u in (-(1 / 2 : ℝ))..(1 / 2 : ℝ),
+         ∫ v in (-(1 / 2 : ℝ))..(1 / 2 : ℝ), |u - v| * quarticWindow u * (quarticWindow v) ^ 2)
      (85492571 / 100000000 : ℝ) < a1 + a2 * M2 - t * M3 + c1 * p1) ∧
-    (let M2 : ℝ := (2 * ∫ s in (0 : ℝ)..(1 / 2 : ℝ), (quarticWindow s) ^ 2) +
-       (4 * ∫ u in (0 : ℝ)..(1 / 2 : ℝ), quarticWindow u *
-         (u * (∫ v in (0 : ℝ)..u, quarticWindow v) +
-           ∫ v in u..(1 / 2 : ℝ), v * quarticWindow v))
-     let M3 : ℝ := (2 * ∫ s in (0 : ℝ)..(1 / 2 : ℝ), (quarticWindow s) ^ 3) +
-       3 * (4 * ∫ u in (0 : ℝ)..(1 / 2 : ℝ), quarticWindow u *
-         (u * (∫ v in (0 : ℝ)..u, (quarticWindow v) ^ 2) +
-           ∫ v in u..(1 / 2 : ℝ), v * (quarticWindow v) ^ 2))
+    (let M2 : ℝ := (∫ s in (-(1 / 2 : ℝ))..(1 / 2 : ℝ), (quarticWindow s) ^ 2) +
+       (∫ u in (-(1 / 2 : ℝ))..(1 / 2 : ℝ),
+         ∫ v in (-(1 / 2 : ℝ))..(1 / 2 : ℝ), |u - v| * quarticWindow u * quarticWindow v)
+     let M3 : ℝ := (∫ s in (-(1 / 2 : ℝ))..(1 / 2 : ℝ), (quarticWindow s) ^ 3) +
+       3 * (∫ u in (-(1 / 2 : ℝ))..(1 / 2 : ℝ),
+         ∫ v in (-(1 / 2 : ℝ))..(1 / 2 : ℝ), |u - v| * quarticWindow u * (quarticWindow v) ^ 2)
      let x2 : ℝ := 51 / 50
      let h2 : ℝ := (x2 ^ 2 - 2 * x2 * M2 + M3) / (2 - x2) ^ 2
      let x3 : ℝ := 301 / 250
@@ -1049,25 +1112,18 @@ example :
      h3 / 3 < (22989 / 1000000 : ℝ) ∧
      h4 < (28187 / 1000000 : ℝ) ∧
      h4 / 4 < (7047 / 1000000 : ℝ)) :=
-  ⟨quarticWindow_ge_lower (by norm_num) le_rfl, quarticWindow_integral_eq_one,
+  ⟨quarticWindow_distinct_zeros_certificate.1 (1 / 2) (by norm_num) le_rfl,
+    quarticWindow_distinct_zeros_certificate.2.1,
     gini_cubic_symmetry_identity (fun r => 1 - r) (by fun_prop) (fun r => by ring),
-    quarticWindow_distinct_zeros_certificate,
+    quarticWindow_distinct_zeros_certificate.2.2.2.2,
     quarticWindow_multiplicity_tail_certificates⟩
 
-/-- Witness 3: Non-vacuity of Part 3 (`n = 4` parity cliff sharpness & Strassen equality). -/
-example :
-    cycleL1 [-(1 / 4 : ℝ), 1 / 4, -(1 / 4), 1 / 4] = 8 * (1 / 4) ∧
-    (let t : ℝ := 1 / 12
-     let a₁ : ℝ := 5 / 6 - 6 * t
-     let a₂ : ℝ := 5 * t - 1 / 6
-     let x₀ : ℝ := a₂ / (2 * t)
-     let c₁ : ℝ := 1 - a₁ - a₂ ^ 2 / (4 * t)
-     let N : ℝ := 7 / 10 + 2 * (14 / 100) + 3 * (1 / 100)
-     let M₂ : ℝ := ((7 / 10) / x₀) * x₀ ^ 2 + (14 / 100) * (2 : ℝ) ^ 2 + (1 / 100) * (3 : ℝ) ^ 2
-     let M₃ : ℝ := ((7 / 10) / x₀) * x₀ ^ 3 + (14 / 100) * (2 : ℝ) ^ 3 + (1 / 100) * (3 : ℝ) ^ 3
-     a₁ * N + a₂ * M₂ - t * M₃ + c₁ * (7 / 10) = 7 / 10 + 14 / 100 + 1 / 100) :=
-  ⟨(cycle_l1_parity_cliff_sharp (by norm_num : (0 : ℝ) ≤ 1 / 4)).2,
-    strassen_cubic_primal_optimality (by norm_num) (by norm_num)⟩
+/-- Witness 3: Non-vacuity of `cycle_l1_parity_cliff_upper` at `n = 4`. -/
+example : cycleL1 [-(1 / 4 : ℝ), 1 / 4, -(1 / 4), 1 / 4] ≤ 4 * ((4 / 2 : ℕ) : ℝ) * (1 / 4) := by
+  refine cycle_l1_parity_cliff_upper [-(1 / 4 : ℝ), 1 / 4, -(1 / 4), 1 / 4] ?_
+  intro x hx
+  simp only [List.mem_cons, List.not_mem_nil, or_false] at hx
+  rcases hx with rfl | rfl | rfl | rfl <;> norm_num
 
 /-- Witness 4: Non-vacuity of `schur_horn_multiplicity_tail_from_doubly_stochastic` on `Fin 3` (`k = 3`). -/
 example :

@@ -1,21 +1,29 @@
+/-
+Copyright (c) 2026 Yizhe Sun. All rights reserved.
+Released under MIT license as described in the file LICENSE.
+SPDX-License-Identifier: MIT
+-/
 import Mathlib.Analysis.Matrix.PosDef
 import Mathlib.Analysis.Matrix.Spectrum
-import Mathlib.Data.Complex.Basic
+import Mathlib.Basic.Complex.Basic
 import DistinctZeros.SpectralZeroBounds
 
 /-!
-# Complex Hermitian PSD Spectral Theorem, General-`n` Parity Cliff & Closed-Form Tail Minimum
+# Complex Hermitian PSD Spectral Theorem, General-`n` Parity Cliff & Strassen Optimality
 
 Closes the finite-dimensional Hermitian spectral theorem directly inside Lean 4 (using Mathlib's
-`Matrix.IsHermitian.spectral_theorem` and `Matrix.PosSemidef.eigenvalues_nonneg`) together with
-three additional paper results:
+`Matrix.IsHermitian.spectral_theorem` and `Matrix.PosSemidef.eigenvalues_nonneg`).
 
-1. `hermitian_psd_distinct_zeros_bound` (Proposition 2.3 on actual `H : Matrix n n ℂ`);
-2. `hermitian_psd_multiplicity_tail_bound` (Proposition 6.1 on actual `H : Matrix n n ℂ`);
-3. `hermitian_psd_trace4_holder_bound` (Theorem 1.2(i) finite-matrix Hölder bound
-   `(Re Tr(H²))³ ≤ (Re Tr(H))² · (Re Tr(H⁴))` on actual `H : Matrix n n ℂ`);
-4. `cycle_l1_parity_cliff_sharp_all` (Proposition 5.1 sharpness for every `n ≥ 2`);
-5. `multiplicity_tail_closed_form_min` (Proposition 6.2 exact closed-form minimizer `x₀*`).
+Table-A public theorems proved in this file (exported in `Statement.lean` / `comparator.json`):
+1. `hermitian_psd_distinct_zeros_bound` (Proposition 2.1 on arbitrary `H : Matrix n n ℂ`);
+2. `hermitian_psd_multiplicity_tail_bound` (Proposition 6.1 on arbitrary `H : Matrix n n ℂ`);
+3. `cycle_l1_parity_cliff_sharp_all` (Theorem 1.2(i) sharpness for every `n ≥ 2`);
+4. `quarticWindow_strassen_primal_positive` (Theorem 1.2(ii) general-`t` Strassen equality and
+   strictly positive quartic-window primal witness at `t*`).
+
+Table-B known / classical prerequisites formalized for completeness (excluded from `comparator.json`):
+- `hermitian_psd_trace4_holder_bound` (textbook Hölder trace bound for Remark 5.1);
+- `multiplicity_tail_closed_form_min` (classical Cantelli 1910/1928 closed-form minimizer for Remark 6.2).
 -/
 
 namespace DistinctZeros
@@ -115,12 +123,14 @@ private lemma hermitian_diag_doubly_stochastic {n : Type*} [Fintype n] [Decidabl
       push_cast; rfl
     rw [hcast, Complex.ofReal_re]
 
-/-! ## Part 2: Propositions 2.3 & 6.1 and Theorem 1.2(i) Hölder Bound Directly on `Matrix n n ℂ` -/
+/-! ## Part 2: Propositions 2.1 & 6.1 and Remark 5.1 Hölder Bound Directly on `Matrix n n ℂ` -/
 
-/-- **Theorem 1g (Proposition 2.3 Directly on Complex Hermitian PSD Matrices):**
+/-- **Table A (Proposition 2.1 Directly on Complex Hermitian PSD Matrices):**
 For any finite Hermitian positive-semidefinite matrix `H : Matrix n n ℂ` with positive integer
 diagonal entries `H i i = (m i : ℂ)` (`1 ≤ m i`) and any `t ∈ [1/18, 1/6]`,
-`a₁ (∑ m i) + a₂ Re Tr(H²) - t Re Tr(H³) + c₁ #{i : m i = 1} ≤ |n|`. -/
+`a₁ (∑ m i) + a₂ Re Tr(H²) - t Re Tr(H³) + c₁ #{i : m i = 1} ≤ |n|`.
+Applies Schur (1923) / Horn (1954) unitary doubly-stochastic majorization and Karamata (1932)
+convexity to the one-parameter cubic minorant `φ_t`. -/
 theorem hermitian_psd_distinct_zeros_bound {n : Type*} [Fintype n] [DecidableEq n]
     (H : Matrix n n ℂ) (hH : H.PosSemidef) (m : n → ℕ)
     (hm : ∀ i : n, 1 ≤ m i) (hdiag : ∀ i : n, H i i = (m i : ℂ))
@@ -148,7 +158,7 @@ theorem hermitian_psd_distinct_zeros_bound {n : Type*} [Fintype n] [DecidableEq 
   rw [← hre]
   exact hds.2.2.2 i
 
-/-- **Theorem 4g (Proposition 6.1 Directly on Complex Hermitian PSD Matrices):**
+/-- **Table A (Proposition 6.1 Directly on Complex Hermitian PSD Matrices):**
 For any finite Hermitian positive-semidefinite matrix `H : Matrix n n ℂ` with diagonal entries
 `H i i = (m i : ℂ)`, every `k ≥ 2`, and every `x₀ ∈ [1, k)`,
 `(k - x₀)² ∑_{m_i ≥ k} m_i ≤ x₀² (∑ m_i) - 2 x₀ Re Tr(H²) + Re Tr(H³)`. -/
@@ -175,8 +185,9 @@ theorem hermitian_psd_multiplicity_tail_bound {n : Type*} [Fintype n] [Decidable
   rw [← hre]
   exact hds.2.2.2 i
 
-/-- **Theorem 3d (Theorem 1.2(i) Finite-Matrix Hölder Bound `(Re Tr(H²))³ ≤ (Re Tr(H))² · Re Tr(H⁴)`):**
-Proved directly on any finite Hermitian positive-semidefinite matrix `H : Matrix n n ℂ`. -/
+/-- **Table B (Known / Classical Prerequisite — Textbook Hölder Trace Inequality for Remark 5.1):**
+Proved directly on any finite Hermitian positive-semidefinite matrix `H : Matrix n n ℂ`.
+Formalized for completeness; excluded from Table A, `Headline.lean`, and `comparator.json`. -/
 theorem hermitian_psd_trace4_holder_bound {n : Type*} [Fintype n] [DecidableEq n]
     (H : Matrix n n ℂ) (hH : H.PosSemidef) :
     (((H ^ 2).trace).re) ^ 3 ≤ ((H.trace).re) ^ 2 * ((H ^ 4).trace).re := by
@@ -290,7 +301,7 @@ private lemma cycleL1Aux_altPairList_odd (a : ℝ) (ha : 0 ≤ a) (k : ℕ) (hk 
       rw [h2a, h2a', hih]
       push_cast; ring
 
-/-- **Theorem 3e (General-`n` Sharpness of the Parity-Cliff Bandwidth Law, Proposition 5.1):**
+/-- **Table A (Theorem 1.2(i) General-`n` Sharpness of the Parity-Cliff Bandwidth Law):**
 For every integer `n ≥ 2` and real `a ≥ 0`, there exists a tuple `xs : List ℝ` of length `n` with
 entries in `[-a, a]` achieving `cycleL1 xs = 4 * ⌊n/2⌋ * a`. -/
 theorem cycle_l1_parity_cliff_sharp_all {a : ℝ} (ha : 0 ≤ a) (n : ℕ) (hn : 2 ≤ n) :
@@ -322,10 +333,12 @@ theorem cycle_l1_parity_cliff_sharp_all {a : ℝ} (ha : 0 ≤ a) (n : ℕ) (hn :
         simpa [altPairList, List.cons_append, cycleL1] using
           cycleL1Aux_altPairList_odd a ha (m + 1) (by omega)
 
-/-- **Theorem 4h (Proposition 6.2 Closed-Form Minimizer `x₀* = (k M₂ - M₃) / (k - M₂)`):**
-Under `1 < M₂ < k` and `M₂² ≤ M₃ ≤ (k + 1) M₂ - k`, the optimal parameter
-`x₀* = (k M₂ - M₃) / (k - M₂)` lies in `[1, k)` and achieves the exact global minimum
-`(M₃ - M₂²) / (k² - 2 k M₂ + M₃)` over all `x₀ ∈ [1, k)`. -/
+/-- **Table B (Known / Classical Prerequisite — Cantelli 1910/1928 Closed-Form Tail Minimizer):**
+Under `1 < M₂ < k` and `M₂² ≤ M₃ ≤ (k + 1) M₂ - k`, minimizing the size-biased quadratic bound
+`(x₀² - 2 x₀ M₂ + M₃) / (k - x₀)²` over `x₀ ∈ [1, k)` reproduces Cantelli's one-sided Chebyshev
+inequality (1910, 1928) at `x₀* = (k M₂ - M₃) / (k - M₂)` with value
+`(M₃ - M₂²) / (k² - 2 k M₂ + M₃)`. Formalized for completeness; excluded from Table A,
+`Headline.lean`, and `comparator.json`. -/
 theorem multiplicity_tail_closed_form_min {M2 M3 : ℝ} {k : ℕ}
     (_hM2_lo : 1 < M2) (hM2_hi : M2 < (k : ℝ))
     (hM3_lo : M2 ^ 2 ≤ M3) (hM3_hi : M3 ≤ ((k : ℝ) + 1) * M2 - (k : ℝ)) :
@@ -381,24 +394,32 @@ private lemma strassen_primal_gap_identity {p1 M2 M3 tstar : ℝ}
   field_simp [hts_ne, hx0_ne]
   ring
 
-/-- **Theorem 3f (Theorem 1.2(ii) Exact Zero-Duality-Gap Primal Positivity on `quarticWindow`):**
-For the exact kernel-certified `intervalIntegral` moments `M₂(ψ)` and `M₃(ψ)` of `quarticWindow`
-and Xu's `p₁ = 7127406684 / 10^10`, at the stationary parameter `t* = (1/12) √(p₁ / B)`
-(`B = 6 - 5 M₂ + M₃ + p₁/4`), proves inside Lean 4:
-1. `t* ∈ [1/18, 1/6]`;
-2. strictly positive multiplicity weights `ν₂* > 0` and `ν₃* > 0`;
-3. exact moment matching (`N = 1`, `M₂`, `M₃`) by the 4-point spectrum `{0, x₀*, 2, 3}`;
-4. exact zero duality gap `a₁(t*) + a₂(t*) M₂ - t* M₃ + c₁(t*) p₁ = p₁ + ν₂* + ν₃*`. -/
+/-- **Table A (Theorem 1.2(ii) Zero-Duality-Gap Strassen Optimality & Quartic Primal Witness):**
+Proves inside Lean 4:
+1. For every `t ∈ [1/18, 1/6]` and arbitrary real weights `(ν₁, ν₂, ν₃)`, the induced moments
+   `(N, M₂, M₃)` of the 4-point spectrum `{0, x₀(t), 2, 3}` attain exact equality in the extended
+   cubic Schur–Horn bound;
+2. For the exact kernel-certified `intervalIntegral` moments `M₂(ψ)` and `M₃(ψ)` of `quarticWindow`
+   and Xu's `p₁ = 7127406684 / 10^10`, at the stationary parameter `t* = (1/12) √(p₁ / B)`
+   (`B = 6 - 5 M₂ + M₃ + p₁/4`), we have `t* ∈ [1/18, 1/6]`, strictly positive multiplicity weights
+   `ν₂* > 0` and `ν₃* > 0`, exact moment matching `(1, M₂, M₃)`, and exact zero duality gap. -/
 theorem quarticWindow_strassen_primal_positive :
-    let p1 : ℝ := 7127406684 / 10000000000
-    let M2 : ℝ := (2 * ∫ s in (0 : ℝ)..(1 / 2 : ℝ), (quarticWindow s) ^ 2) +
-      (4 * ∫ u in (0 : ℝ)..(1 / 2 : ℝ), quarticWindow u *
-        (u * (∫ v in (0 : ℝ)..u, quarticWindow v) +
-          ∫ v in u..(1 / 2 : ℝ), v * quarticWindow v))
-    let M3 : ℝ := (2 * ∫ s in (0 : ℝ)..(1 / 2 : ℝ), (quarticWindow s) ^ 3) +
-      3 * (4 * ∫ u in (0 : ℝ)..(1 / 2 : ℝ), quarticWindow u *
-        (u * (∫ v in (0 : ℝ)..u, (quarticWindow v) ^ 2) +
-          ∫ v in u..(1 / 2 : ℝ), v * (quarticWindow v) ^ 2))
+    (∀ {t ν₁ ν₂ ν₃ : ℝ}, (1 / 18 : ℝ) ≤ t → t ≤ 1 / 6 →
+      let a₁ : ℝ := 5 / 6 - 6 * t
+      let a₂ : ℝ := 5 * t - 1 / 6
+      let x₀ : ℝ := a₂ / (2 * t)
+      let c₁ : ℝ := 1 - a₁ - a₂ ^ 2 / (4 * t)
+      let N : ℝ := ν₁ + 2 * ν₂ + 3 * ν₃
+      let M₂ : ℝ := (ν₁ / x₀) * x₀ ^ 2 + ν₂ * (2 : ℝ) ^ 2 + ν₃ * (3 : ℝ) ^ 2
+      let M₃ : ℝ := (ν₁ / x₀) * x₀ ^ 3 + ν₂ * (2 : ℝ) ^ 3 + ν₃ * (3 : ℝ) ^ 3
+      a₁ * N + a₂ * M₂ - t * M₃ + c₁ * ν₁ = ν₁ + ν₂ + ν₃) ∧
+    (let p1 : ℝ := 7127406684 / 10000000000
+    let M2 : ℝ := (∫ s in (-(1 / 2 : ℝ))..(1 / 2 : ℝ), (quarticWindow s) ^ 2) +
+      (∫ u in (-(1 / 2 : ℝ))..(1 / 2 : ℝ),
+        ∫ v in (-(1 / 2 : ℝ))..(1 / 2 : ℝ), |u - v| * quarticWindow u * quarticWindow v)
+    let M3 : ℝ := (∫ s in (-(1 / 2 : ℝ))..(1 / 2 : ℝ), (quarticWindow s) ^ 3) +
+      3 * (∫ u in (-(1 / 2 : ℝ))..(1 / 2 : ℝ),
+        ∫ v in (-(1 / 2 : ℝ))..(1 / 2 : ℝ), |u - v| * quarticWindow u * (quarticWindow v) ^ 2)
     let B : ℝ := 6 - 5 * M2 + M3 + p1 / 4
     let tstar : ℝ := (1 / 12 : ℝ) * Real.sqrt (p1 / B)
     let a1 : ℝ := 5 / 6 - 6 * tstar
@@ -412,7 +433,14 @@ theorem quarticWindow_strassen_primal_positive :
     p1 + 2 * nu2 + 3 * nu3 = 1 ∧
     (p1 / x0) * x0 ^ 2 + 4 * nu2 + 9 * nu3 = M2 ∧
     (p1 / x0) * x0 ^ 3 + 8 * nu2 + 27 * nu3 = M3 ∧
-    a1 + a2 * M2 - tstar * M3 + c1 * p1 = p1 + nu2 + nu3 := by
+    a1 + a2 * M2 - tstar * M3 + c1 * p1 = p1 + nu2 + nu3) := by
+  refine ⟨?_, ?_⟩
+  · intro t ν₁ ν₂ ν₃ ht1 _
+    have ht : t ≠ 0 := by linarith
+    have ha2 : 5 * t - 1 / 6 ≠ 0 := by linarith
+    dsimp only
+    field_simp [ht, ha2]
+    ring
   dsimp only
   rw [quarticWindow_M2_exact, quarticWindow_M3_exact]
   set p1 : ℝ := 7127406684 / 10000000000
@@ -477,11 +505,11 @@ theorem quarticWindow_strassen_primal_positive :
 
 /-! ## Non-Vacuity Witness on an Actual Complex Hermitian PSD Matrix -/
 
-/-- Witness 5: Concrete `2 × 2` Hermitian PSD matrix `H = [[1, 0], [0, 2]]` exercising
-`hermitian_psd_distinct_zeros_bound`, `hermitian_psd_multiplicity_tail_bound`, and
+/-- Witness 5: Non-diagonal complex `2 × 2` Hermitian PSD matrix `H = ![![1, I], ![-I, 2]]`
+(eigenvalues `(3 ± √5)/2 > 0`) exercising `hermitian_psd_distinct_zeros_bound` and
 `hermitian_psd_trace4_holder_bound`. -/
 example :
-    let H : Matrix (Fin 2) (Fin 2) ℂ := diagonal ![((1 : ℕ) : ℂ), ((2 : ℕ) : ℂ)]
+    let H : Matrix (Fin 2) (Fin 2) ℂ := ![![(1 : ℂ), Complex.I], ![-Complex.I, (2 : ℂ)]]
     let m : Fin 2 → ℕ := ![1, 2]
     let t : ℝ := 1031 / 18000
     ((5 / 6 - 6 * t) * (∑ i : Fin 2, (m i : ℝ)) +
@@ -491,10 +519,23 @@ example :
       ∑ _i : Fin 2, (1 : ℝ)) ∧
     (((H ^ 2).trace).re) ^ 3 ≤ ((H.trace).re) ^ 2 * ((H ^ 4).trace).re := by
   dsimp only
-  let H : Matrix (Fin 2) (Fin 2) ℂ := diagonal ![((1 : ℕ) : ℂ), ((2 : ℕ) : ℂ)]
+  let H : Matrix (Fin 2) (Fin 2) ℂ := ![![(1 : ℂ), Complex.I], ![-Complex.I, (2 : ℂ)]]
+  have hH_herm : H.IsHermitian := by
+    ext i j
+    rw [Matrix.conjTranspose_apply]
+    fin_cases i <;> fin_cases j <;> simp [H]
   have hH : H.PosSemidef := by
-    rw [Matrix.posSemidef_diagonal_iff]
-    intro i; fin_cases i <;> simp
+    rw [Matrix.posSemidef_iff_dotProduct_mulVec]
+    refine ⟨hH_herm, fun x => ?_⟩
+    have hform : star x ⬝ᵥ H.mulVec x =
+        ((Complex.normSq (x 0 + Complex.I * x 1) + Complex.normSq (x 1) : ℝ) : ℂ) := by
+      simp only [H, dotProduct, mulVec, Fin.sum_univ_two, Matrix.cons_val_zero, Matrix.cons_val_one,
+        Pi.star_apply, RCLike.star_def, Complex.normSq_apply, Complex.add_re,
+        Complex.add_im, Complex.mul_re, Complex.mul_im, Complex.I_re, Complex.I_im]
+      apply Complex.ext <;> simp <;> ring
+    rw [hform]
+    exact_mod_cast add_nonneg (Complex.normSq_nonneg (x 0 + Complex.I * x 1))
+      (Complex.normSq_nonneg (x 1))
   refine ⟨hermitian_psd_distinct_zeros_bound H hH ![1, 2]
       (fun i => by fin_cases i <;> decide)
       (fun i => by fin_cases i <;> simp [H])

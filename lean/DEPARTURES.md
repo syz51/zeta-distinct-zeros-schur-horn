@@ -1,0 +1,22 @@
+# Formal-to-Paper Scope & Modeling Boundary Audit (`lean/DEPARTURES.md`)
+
+This file records every modeling choice and analytic boundary between the manuscript [`paper/zeta-distinct-zeros-schur-horn.pdf`](../paper/zeta-distinct-zeros-schur-horn.pdf) and the Lean 4 formalization (`leanprover/lean4:v4.36.0`, Mathlib).
+
+## Bucket A — Necessary Modeling Choices & Unformalized Analytic Number Theory Inputs
+
+1. **Riemann Hypothesis and zero-counting functions (Theorems 1.1 and 1.3, Proposition 3.2, Corollary 3.3):**
+   The Lean 4 formalization does not formalize the Riemann Hypothesis, the zero-counting functions $N(T)$, $N_s(T)$, $N_d(T)$, $N_{\ge k}(T)$, or the dyadic-to-interval summation lemma (Xu 2026, Lemma 2.1). Those analytic number theory steps are proved on paper in Sections 3, 4, and 6 or cited directly from the primary literature.
+2. **Trace asymptotics from pair, triple, and higher-level correlation (Proposition 3.2):**
+   The convergence $\frac{1}{N(2T)-N(T)}\mathrm{Tr}(H(\psi)^n) \to M_n(\psi)$ ($`n = 2, 3`$) under RH rests on Montgomery's pair correlation (1973), Hejhal's triple correlation (1994), and Rudnick–Sarnak's $n$-level correlation (1996), together with the Tonelli step $\int_0^1 F(1-F) = \frac{1}{2}J_2(\psi)$ (Gini 1912) in Lemma 3.1. Formalizing Hejhal's triple correlation and Rudnick–Sarnak's $n$-level correlation directly from Mathlib's `riemannZeta` is a separate multi-month analytic number theory library outside the scope of this note. By contrast, the even-quadrant reduction of $I_2(\psi), I_3(\psi), J_2(\psi), J_3(\psi)$ from $[-1/2, 1/2]^2$ to nested 1D integrals (3.4)–(3.5), every polynomial antiderivative, positivity check, normalization, exact rational moment $M_2(\psi), M_3(\psi)$, and final bound are all certified directly inside the Lean 4 kernel from the original 2D integrals (3.1)–(3.3) with zero numerical quadrature.
+3. **Yuanda Xu's dyadic simple-zero lower bound (Theorem 1.1):**
+   Theorem 1.1 takes Yuanda Xu's conditional simple-zero lower bound $p_1 = 0.7127406684$ (`arXiv:2611.34546v3`, Theorem 1, §6.6, and Lemma 2.1) as an explicit rational constant `7127406684 / 10000000000` in `quarticWindow_distinct_zeros_certificate` and `quarticWindow_strassen_primal_positive`. Formalizing Xu's 26-page mollified mixed-moment preprint is outside the scope of this paper.
+4. **Finite-dimensional complex Hermitian matrices and finite lists (Propositions 2.1 and 6.1, Theorem 1.2(i)):**
+   Propositions 2.1 and 6.1 are formalized directly on arbitrary finite complex Hermitian positive-semidefinite matrices `H : Matrix n n ℂ` (`H.PosSemidef`) via Mathlib's `Matrix.IsHermitian.spectral_theorem` and `Matrix.PosSemidef.eigenvalues_nonneg` (strictly more general than real symmetric Bochner matrices). Theorem 1.2(i) models finite tuples $(s_1, \dots, s_n) \in [-a, a]^n$ as `xs : List ℝ` via the closed-cycle functional `cycleL1`, which agrees identically with $\sum_{j=1}^n \lvert s_j - s_{j+1}\rvert$ for every length $n \ge 2$.
+5. **Table-B classical prerequisites segregated outside `Headline.lean` and `comparator.json`:**
+   Three classical/known background results used in the paper — Gini's (1912) symmetry step (`gini_cubic_symmetry_identity`), the textbook Hölder trace inequality (`hermitian_psd_trace4_holder_bound`), and Cantelli's (1910, 1928) one-sided Chebyshev closed-form minimizer (`multiplicity_tail_closed_form_min`) — are proved from Mathlib for completeness and audited in `VerifyAxioms.lean`, but strictly segregated into Table B of [`INDEX.md`](INDEX.md) and excluded from `Headline.lean`, `Statement.lean`, and `comparator.json` so they are never counted as novel theorems.
+6. **Unnumbered comparison baselines in `scripts/verify_flint.py` and Remark 4.1:**
+   Supplementary comparison rows not used to prove Theorems 1.1–1.3 — specifically the transcendental cosine windows in Table 1 and Remark 1.5, the bandlimited $n = 2$ baseline $\mu_2^{\ast} = \frac{1}{2} + \frac{1}{\sqrt{2}}\cot(\frac{1}{\sqrt{2}})$ of Carneiro–Chandee–Littmann–Milinovich (2017, Cor. 14), and the Chirre–Gonçalves–de Laat (2020) SDP comparison ratio — are certified in 60-digit FLINT ball arithmetic and exact SymPy in [`../scripts/verify_flint.py`](../scripts/verify_flint.py) rather than Lean 4. The empirical degree-12 polynomial variational ceiling `0.8549257193` mentioned in Remark 4.1 is an illustrative numerical remark only (not used in any proof and not asserted in `verify_flint.py`).
+
+## Bucket B — Avoidable Statement Weakenings or Unexported Bounds
+
+None (**Bucket B = 0**).

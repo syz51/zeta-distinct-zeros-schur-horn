@@ -1,11 +1,16 @@
-import Mathlib.Data.Real.Basic
+/-
+Copyright (c) 2026 Yizhe Sun. All rights reserved.
+Released under MIT license as described in the file LICENSE.
+SPDX-License-Identifier: MIT
+-/
+import Mathlib.Basic.Real.Basic
 
 /-!
 # Core Definitions for Extended Cubic Schur–Horn Zero-Multiplicity Bounds
 
 Pure mathematical definitions with zero proofs, shared by `Statement.lean`
-(human-readable theorem specification) and `DistinctZeros/SpectralZeroBounds.lean`
-(full zero-`sorry` Lean 4 proof).
+(comparator theorem specification), `Headline.lean` (inline-typed showcase),
+and the zero-`sorry` proof modules under `DistinctZeros/`.
 -/
 
 namespace DistinctZeros
