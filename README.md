@@ -2,9 +2,10 @@
 
 [![Verification](https://github.com/syz51/zeta-distinct-zeros-schur-horn/actions/workflows/verify.yml/badge.svg)](https://github.com/syz51/zeta-distinct-zeros-schur-horn/actions/workflows/verify.yml)
 [![DOI](https://zenodo.org/badge/DOI/10.5281/zenodo.24657737.svg)](https://doi.org/10.5281/zenodo.24657737)
+[![Hexagon](https://img.shields.io/badge/Hexagon-2612.03120-0969da.svg)](https://hexagonmath.org/2612.03120)
 [![License: MIT / CC-BY-4.0](https://img.shields.io/badge/License-MIT%20%2F%20CC--BY--4.0-blue.svg)](LICENSE)
 
-**[Read the Paper (PDF)](paper/zeta-distinct-zeros-schur-horn.pdf)** · [Zenodo Preprint (`v1.1.0`)](https://doi.org/10.5281/zenodo.24657737) · [Yizhe Sun](https://orcid.org/0009-0005-6505-5461) (2026)
+**[Read the Paper (PDF)](paper/zeta-distinct-zeros-schur-horn.pdf)** · **Hexagon:** [hexagon:2612.03120](https://hexagonmath.org/2612.03120) · [Zenodo Preprint (`v1.1.0`)](https://doi.org/10.5281/zenodo.24657737) · [Yizhe Sun](https://orcid.org/0009-0005-6505-5461) (2026)
 
 This repository contains the LaTeX source, Lean 4 formalization (`leanprover/lean4:v4.36.0` with Mathlib, 8 original Lean files and 0 ported third-party Lean files, verified across five independent Lean kernels in three programming languages — start with [`lean/Headline.lean`](lean/Headline.lean) or [`lean/Statement.lean`](lean/Statement.lean)), and 60-digit FLINT / SymPy verification suite for *A Sharpened Conditional Lower Bound on the Proportion of Distinct Zeros of* $\zeta(s)$ *via Extended Cubic Schur–Horn Majorization*.
 
